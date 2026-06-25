@@ -1,0 +1,85 @@
+# Requisitos — Administrador La Trinidad
+
+Requisitos **atómicos y verificables** para v1. Cada uno tiene un ID único (`CATEGORIA-NN`)
+que el roadmap mapea a una fase. Marcados `[ ]` hasta que se construyen y validan.
+
+> Convención: "el papá" es el usuario final. Cada requisito describe algo que él
+> puede *hacer* y que se puede comprobar con un sí/no.
+
+---
+
+## v1 Requirements
+
+### 🔐 AUTH — Autenticación
+- [ ] **AUTH-01**: El papá inicia sesión con usuario y contraseña.
+- [ ] **AUTH-02**: El papá permanece logueado entre páginas (sesión persistente).
+- [ ] **AUTH-03**: El papá cierra sesión desde cualquier página.
+
+### 🐄 INV — Inventario y clasificación de reses
+- [ ] **INV-01**: El papá registra una res nueva con nombre, sexo, fecha de nacimiento, categoría (becerro/a, maute/a, novillo/a, vaca/toro), estado productivo (productiva/escotera) y ubicación (en la finca / fuera de la finca).
+- [ ] **INV-02**: El papá ve la lista de todas sus reses activas.
+- [ ] **INV-03**: El papá ve la página de detalle de una res con toda su información y su foto.
+- [ ] **INV-04**: El papá edita los datos de una res existente.
+- [ ] **INV-05**: El papá marca una res como vendida o muerta sin borrar su historial (soft delete).
+- [ ] **INV-06**: El papá busca/filtra reses por nombre, estado productivo, categoría, sexo o ubicación.
+
+### 📷 FOTO — Foto de la res
+- [ ] **FOTO-01**: El papá sube o cambia la foto de una res, almacenada en Cloudflare R2.
+
+### 💉 VAC — Vacunación
+- [ ] **VAC-01**: El papá registra una vacuna de una res (fecha, tipo).
+- [ ] **VAC-02**: El papá ve el historial de vacunas de una res.
+
+### 💰 VEN — Venta
+- [ ] **VEN-01**: El papá registra la venta de una res (fecha, precio, comprador).
+
+### 📱 UI — Interfaz
+- [ ] **UI-01**: La interfaz es usable desde un teléfono Android (mobile-first, en español).
+
+---
+
+## v2 / Diferido
+
+Cosas que importan pero NO entran en v1 (se construyen por capas después):
+
+- Reproducción (montas, partos, genealogía).
+- Peso y reportes financieros / contabilidad del hato.
+- Reparto/beneficio de reses "a medias" (calcular el monto del socio al vender).
+- Soporte offline / PWA y app nativa Android.
+- Categoría auto-derivada de edad+sexo.
+
+---
+
+## Out of Scope (v1)
+
+Exclusiones explícitas, con su razón:
+
+- **RBAC complejo, MFA, WAF, Redis, microservicios** — sobre-ingeniería para una granja familiar.
+- **Inteligencia artificial** (ej. reconocer reses por foto) — no en este proyecto por ahora.
+- **Migrar datos antiguos** — el control actual es en papel; no hay datos digitales que importar.
+
+---
+
+## Traceability
+
+Mapa requisito → fase. Se llena cuando se cree el ROADMAP.md.
+
+| REQ-ID | Fase | Estado |
+|--------|------|--------|
+| AUTH-01 | — | Pending |
+| AUTH-02 | — | Pending |
+| AUTH-03 | — | Pending |
+| INV-01 | — | Pending |
+| INV-02 | — | Pending |
+| INV-03 | — | Pending |
+| INV-04 | — | Pending |
+| INV-05 | — | Pending |
+| INV-06 | — | Pending |
+| FOTO-01 | — | Pending |
+| VAC-01 | — | Pending |
+| VAC-02 | — | Pending |
+| VEN-01 | — | Pending |
+| UI-01 | — | Pending |
+
+---
+*15 requisitos v1 · 6 categorías · creado 2026-06-25*

@@ -20,14 +20,20 @@ El papá puede **registrar y consultar el inventario de sus animales** de forma 
 
 <!-- Current scope. Building toward these. Hipótesis hasta desplegar y validar. -->
 
-**Producto (v1 — Inventario):**
-- [ ] El papá puede iniciar sesión con usuario y contraseña (login seguro).
-- [ ] El papá puede registrar un animal nuevo (nombre, sexo, fecha de nacimiento, estado).
-- [ ] El papá puede ver la lista de todos sus animales activos.
-- [ ] El papá puede ver el detalle de un animal individual.
-- [ ] El papá puede editar los datos de un animal.
-- [ ] El papá puede marcar un animal como vendido o muerto sin borrar su historial (soft delete).
+**Producto (v1 — Hato: inventario + foto + vacunación + venta):**
+- [ ] El papá puede iniciar sesión con usuario y contraseña (login seguro), mantener la sesión abierta y cerrarla.
+- [ ] El papá puede registrar una res nueva con su clasificación: nombre, sexo, fecha de nacimiento, categoría (becerro/a, maute/a, novillo/a, vaca/toro), estado productivo (productiva/escotera) y ubicación (en la finca / fuera de la finca).
+- [ ] El papá puede ver la lista de todas sus reses activas.
+- [ ] El papá puede ver la página de detalle de una res con toda su información y su foto.
+- [ ] El papá puede editar los datos de una res.
+- [ ] El papá puede buscar/filtrar reses (por nombre, estado productivo, categoría, sexo o ubicación).
+- [ ] El papá puede subir/cambiar la foto de una res (almacenada en Cloudflare R2).
+- [ ] El papá puede registrar vacunas de una res (fecha, tipo) y ver su historial.
+- [ ] El papá puede registrar la venta de una res (fecha, precio, comprador).
+- [ ] El papá puede marcar una res como vendida o muerta sin borrar su historial (soft delete).
 - [ ] La interfaz es usable desde un teléfono Android (mobile-first, en español).
+
+> La edad NO se almacena: se calcula a partir de la fecha de nacimiento.
 
 **Aprendizaje (objetivos transversales del proyecto):**
 - [ ] Nerio escribe el backend (FastAPI) entendiendo cada pieza.
@@ -40,7 +46,8 @@ El papá puede **registrar y consultar el inventario de sus animales** de forma 
 
 - **Soporte offline / PWA en v1** — la señal en el campo es intermitente, pero hacer offline-first es mucho más complejo; v1 es online y se usa con señal/wifi. Offline es fase futura.
 - **App nativa de Android en v1** — primero la web; convertir a Android (PWA → Capacitor → nativa) viene después. Construir API-first deja la puerta abierta.
-- **Salud/vacunas, reproducción, peso/dinero en v1** — importan, pero se construyen en capas SOBRE el inventario en milestones posteriores.
+- **Reproducción, peso y reportes financieros en v1** — importan, pero se construyen en capas SOBRE el inventario en milestones posteriores. (Nota: la **vacunación básica** y el **registro de venta** SÍ entran en v1, construidos por capas encima del inventario.)
+- **Reparto/beneficio de reses "a medias" en v1** — solo se registra si la res está en la finca o fuera de ella; calcular el reparto al socio se reconsidera después.
 - **RBAC complejo, MFA, WAF, Redis, microservicios** — sobre-ingeniería para una granja familiar; se reconsidera solo si el proyecto crece mucho.
 - **Inteligencia artificial** — este proyecto no usa IA por ahora (posible futuro: reconocer animales por foto).
 - **Migrar datos antiguos** — el control actual es en papel; no hay datos digitales que importar.
@@ -62,6 +69,7 @@ El papá puede **registrar y consultar el inventario de sus animales** de forma 
 - **Idioma del código**: español sin acentos/ñ en identificadores; interfaz en español con acentos — claridad para Nerio y el dominio, evitando problemas de codificación.
 - **Entorno**: `uv` para dependencias; fijar Python estable (3.12/3.13) porque la 3.14 instalada es muy nueva para algunas librerías.
 - **Despliegue**: Render (no Railway).
+- **Almacenamiento de fotos**: Cloudflare R2 (compatible con S3, capa gratuita generosa, sin cobro por descargas) — el disco de Render es efímero y borraría las fotos al redesplegar; R2 las persiste y de paso enseña el patrón estándar S3 (`boto3`).
 
 ## Key Decisions
 
@@ -76,6 +84,11 @@ El papá puede **registrar y consultar el inventario de sus animales** de forma 
 | Código en español sin acentos/ñ | Natural para el dominio; sin acentos en identificadores evita problemas de codificación | — Pending |
 | uv para el entorno | Moderno y rápido; estándar emergente | — Pending |
 | Nerio backend / Claude frontend | Nerio aprende backend y seguridad; no sabe HTML/CSS | — Pending |
+| Foto por res en Cloudflare R2 | Render tiene disco efímero; R2 es gratis, S3-compatible y persiste; enseña el patrón S3 estándar | — Pending |
+| Clasificación: estado productivo / sexo / categoría / ubicación | Refleja cómo el papá organiza el hato; categoría manual (su criterio de ganadero) | — Pending |
+| Vacunación y venta dentro de v1, por capas | El papá las quiere; se montan SOBRE el inventario para no romper el valor central | — Pending |
+| Edad calculada, no almacenada | La fecha de nacimiento no cambia; la edad sí — se deriva para no quedar obsoleta | — Pending |
+| Ubicación simplificada (en finca / fuera) | v1 solo necesita saber dónde está la res, no el reparto con el socio | — Pending |
 
 ## Evolution
 
@@ -95,4 +108,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-25 after initialization*
+*Last updated: 2026-06-25 — alcance v1 ampliado (clasificación, foto/Cloudflare R2, vacunación, venta)*
