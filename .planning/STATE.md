@@ -3,7 +3,7 @@
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
 **Current Phase:** 1 — Cimientos (EN PROGRESO)
-**Next Action:** Fase 1, Paso 6 — configuración + `.env`
+**Next Action:** Fase 1, Paso 8 — base de datos (SQLModel) + Alembic
 **Last Updated:** 2026-06-26
 
 ## Current Position
@@ -16,9 +16,9 @@
 3. [x] Instalar deps base (fastapi, uvicorn, sqlmodel, alembic, pydantic-settings, jinja2)
 4. [x] Estructura en capas (`app/core,routers,services,models,templates,static`)
 5. [x] `app/main.py` con endpoint `/health` — servidor corriendo OK (commit 4361c1f)
-6. [ ] Configuración + `.env` (pydantic-settings, .env.example) ← AQUÍ
-7. [ ] Cabeceras de seguridad (middleware)
-8. [ ] Base de datos (SQLModel) + Alembic
+6. [x] Configuración + `.env` (pydantic-settings, .env.example) — commit 3565efb
+7. [x] Cabeceras de seguridad (middleware) — nosniff, X-Frame, Referrer, CSP, HSTS
+8. [ ] Base de datos (SQLModel) + Alembic ← AQUÍ
 9. [ ] pytest + primer test
 10. [ ] README + commit final de fase
 

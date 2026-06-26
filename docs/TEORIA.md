@@ -54,6 +54,10 @@ Lo primero que escribes y luego Enter, la terminal lo trata como un **programa a
 ### Buffer del editor vs archivo en disco
 Cuando escribes en un editor (VS Code), el texto vive primero en la **memoria del editor** (*buffer*). Solo al guardar (`Cmd+S`) se **escribe al disco**. Programas como `cat`, `python` o `uvicorn` leen el **disco**, no tu buffer. Por eso: si no guardas, ven el archivo viejo/vacío. Pista en VS Code: un **punto ●** en la pestaña = cambios sin guardar.
 
+### curl — probar endpoints desde la terminal
+- `curl -I <url>` → petición **HEAD**, muestra solo cabeceras. (Si el endpoint solo acepta GET, da `405 Method Not Allowed`.)
+- `curl -i <url>` → petición **GET**, muestra cabeceras + cuerpo.
+
 ### Heredoc — crear archivos desde la terminal
 ```bash
 cat > archivo.txt << 'EOF'
@@ -186,6 +190,18 @@ Lista de archivos/carpetas que git debe ignorar. En este proyecto: `.venv/` (pes
 - **Cabeceras de seguridad:** CSP, HSTS, X-Frame-Options, X-Content-Type-Options, CORS.
 - **HTTPS + HSTS** en producción.
 - **`uv pip audit`** para detectar dependencias vulnerables.
+
+### Middleware y cabeceras de seguridad
+Un **middleware** es un filtro que se ejecuta en **cada** petición/respuesta — ideal para aplicar algo a toda la app (seguridad, logs). En FastAPI: `@app.middleware("http")`.
+
+Las **cabeceras de seguridad** son instrucciones HTTP para el navegador:
+- `X-Content-Type-Options: nosniff` → no adivinar tipos de archivo (anti MIME-sniffing).
+- `X-Frame-Options: DENY` → no permitir incrustar la web en un iframe (anti clickjacking).
+- `Referrer-Policy: no-referrer` → no filtrar a dónde navega el usuario.
+- `Content-Security-Policy` → qué recursos puede cargar la página (defensa fuerte anti XSS).
+- `Strict-Transport-Security` (HSTS) → obliga HTTPS (solo aplica en producción/HTTPS).
+
+Cuidado: una CSP estricta (`default-src 'self'`) puede romper herramientas que usan CDN (ej. `/docs` de Swagger) → se excluyen esas rutas.
 
 ### Sesiones vs JWT
 - **Sesiones server-side:** el servidor recuerda quién eres (cookie de sesión). Más simple y seguro para apps que renderizan HTML. → Lo que usamos en v1.
