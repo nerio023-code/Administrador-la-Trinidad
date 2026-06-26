@@ -218,6 +218,28 @@ R2 es almacenamiento de objetos (archivos) **compatible con S3** (el estándar d
 
 ---
 
+## 9. Base de datos y migraciones (SQLModel + Alembic)
+
+### Engine y Session
+- **Engine** → la conexión a la base de datos (se crea una vez, vive toda la app): `create_engine(url)`.
+- **Session** → una "conversación" con la BD para una operación/petición. Se abre, se usa, se cierra. En FastAPI se entrega con una dependencia (`get_session`) que la cierra sola.
+
+### SQLite y `check_same_thread`
+SQLite es una BD en un solo archivo (cero configuración), ideal para desarrollo. Necesita `connect_args={"check_same_thread": False}` para usarse desde un servidor web (varios hilos).
+
+### Alembic — migraciones
+Una **migración** es un archivo que describe un cambio en el esquema (crear tabla, agregar columna). Versiona la BD como git versiona el código.
+- `alembic init migrations` → crea la configuración.
+- `alembic revision --autogenerate -m "msg"` → compara tus modelos con la BD y **genera** una migración con las diferencias.
+- `alembic upgrade head` → **aplica** las migraciones pendientes.
+- `alembic downgrade -1` → revierte la última.
+- `alembic current` / `alembic history` → ver en qué versión está la BD.
+
+La BD (`.db`) NO va a git; las **migraciones SÍ** (son el historial reproducible del esquema).
+
+### `render_as_batch` (SQLite)
+SQLite no soporta bien `ALTER TABLE`; Alembic usa "batch mode" para recrear la tabla al modificarla. Se activa con `render_as_batch=True`.
+
 ## 7. Modelado de datos
 
 ### Guarda lo que no cambia, deriva lo que cambia

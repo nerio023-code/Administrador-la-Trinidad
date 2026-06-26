@@ -3,7 +3,7 @@
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
 **Current Phase:** 1 — Cimientos (EN PROGRESO)
-**Next Action:** Fase 1, Paso 8 — base de datos (SQLModel) + Alembic
+**Next Action:** Fase 1, Paso 9 — pytest + primer test
 **Last Updated:** 2026-06-26
 
 ## Current Position
@@ -18,8 +18,8 @@
 5. [x] `app/main.py` con endpoint `/health` — servidor corriendo OK (commit 4361c1f)
 6. [x] Configuración + `.env` (pydantic-settings, .env.example) — commit 3565efb
 7. [x] Cabeceras de seguridad (middleware) — nosniff, X-Frame, Referrer, CSP, HSTS
-8. [ ] Base de datos (SQLModel) + Alembic ← AQUÍ
-9. [ ] pytest + primer test
+8. [x] Base de datos (SQLModel) + Alembic — migracion ae3a76602320, trinidad.db creado
+9. [ ] pytest + primer test ← AQUÍ
 10. [ ] README + commit final de fase
 
 Doc de aprendizaje: `docs/TEORIA.md` (se amplía en cada paso).
