@@ -311,6 +311,9 @@ uv run uvicorn app.main:app --reload
 - `app.main:app` → del archivo `app/main.py`, toma el objeto `app`.
 - `--reload` → reinicia solo al cambiar el código (solo en desarrollo).
 
+### Puerto
+Un **puerto** es como un "canal" numerado de tu computadora por donde una app escucha. El servidor de desarrollo usa el `8000` por defecto (`http://127.0.0.1:8000`). Solo una app puede usar un puerto a la vez: si otro programa (ej. otro servidor) ya ocupa el 8000, usa otro con `--port 8001`. `127.0.0.1` (= `localhost`) significa "mi propia máquina".
+
 ### Documentación automática
 FastAPI genera sola una interfaz interactiva en `/docs` (Swagger UI) con todos tus endpoints. Gratis.
 

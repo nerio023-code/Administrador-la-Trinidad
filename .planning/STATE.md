@@ -2,8 +2,8 @@
 
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 1 — Cimientos (EN PROGRESO)
-**Next Action:** Fase 1, Paso 10 — README + commit final de fase
+**Current Phase:** 1 — Cimientos (COMPLETA) → siguiente: Fase 2
+**Next Action:** Fase 2 — Autenticación y cuentas (login, sesiones, CSRF, rate limiting, alta de usuarios)
 **Last Updated:** 2026-06-26
 
 ## Current Position
@@ -20,7 +20,9 @@
 7. [x] Cabeceras de seguridad (middleware) — nosniff, X-Frame, Referrer, CSP, HSTS
 8. [x] Base de datos (SQLModel) + Alembic — migracion ae3a76602320, trinidad.db creado
 9. [x] pytest + primer test — 2 tests verdes (endpoint + cabeceras)
-10. [ ] README + commit final de fase ← AQUÍ
+10. [x] README + commit final de fase
+
+✅ FASE 1 COMPLETA — cimientos listos (FastAPI, seguridad base, BD, tests, README).
 
 Doc de aprendizaje: `docs/TEORIA.md` (se amplía en cada paso).
 
