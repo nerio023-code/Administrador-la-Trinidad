@@ -240,6 +240,27 @@ La BD (`.db`) NO va a git; las **migraciones SÍ** (son el historial reproducibl
 ### `render_as_batch` (SQLite)
 SQLite no soporta bien `ALTER TABLE`; Alembic usa "batch mode" para recrear la tabla al modificarla. Se activa con `render_as_batch=True`.
 
+## 10. Testing (pytest)
+
+### Qué es un test
+Código que verifica **automáticamente** que tu código funciona. En vez de probar a mano en el navegador, lo corres en segundos. Se crece *junto* con el código: cada feature nueva trae su test.
+
+### `assert`
+La instrucción clave: `assert <condicion>`. Si la condición es verdadera, el test pasa; si es falsa, falla (rojo) y te dice qué esperaba vs qué obtuvo.
+
+### TestClient
+FastAPI trae un `TestClient` que llama a tu app **en memoria**, sin levantar un servidor real → tests rápidos. Simula peticiones: `client.get("/health")`.
+
+### Cómo descubre pytest los tests
+pytest busca solo los archivos `test_*.py` y las funciones `test_*()`. Se corre con `uv run pytest`.
+
+### pythonpath
+Para que los tests puedan importar `app`, se configura en `pyproject.toml`:
+```toml
+[tool.pytest.ini_options]
+pythonpath = ["."]
+```
+
 ## 7. Modelado de datos
 
 ### Guarda lo que no cambia, deriva lo que cambia
@@ -303,6 +324,29 @@ El patrón base de toda app web:
 6. El navegador muestra la respuesta.
 
 Métodos HTTP comunes: **GET** (leer), **POST** (crear/enviar formulario), **PUT/PATCH** (actualizar), **DELETE** (borrar).
+
+### Códigos de estado HTTP
+Número de 3 dígitos que resume cómo le fue a una petición. El **primer dígito** = la familia:
+- **1xx** informativo (raro) · **2xx** éxito · **3xx** redirección · **4xx** error del cliente · **5xx** error del servidor.
+
+Regla de oro al depurar: **4xx = culpa de quien pide** (datos/sesión/permisos), **5xx = bug en tu backend**.
+
+Los que se usan en este proyecto:
+| Código | Significado |
+|--------|-------------|
+| 200 OK | Todo bien |
+| 201 Created | Se creó un recurso (ej. una res) |
+| 204 No Content | Éxito sin contenido (ej. borrado) |
+| 303 See Other | Redirección típica tras login |
+| 400 Bad Request | Petición mal formada |
+| 401 Unauthorized | No has iniciado sesión |
+| 403 Forbidden | Logueado pero sin permiso → **el del IDOR** (res de otro usuario) |
+| 404 Not Found | No existe la página/recurso |
+| 405 Method Not Allowed | Método HTTP equivocado |
+| 422 Unprocessable Entity | Falló la validación de Pydantic (FastAPI lo usa mucho) |
+| 429 Too Many Requests | **Rate limiting** (login con muchos intentos) |
+| 500 Internal Server Error | Bug en tu código |
+| 503 Service Unavailable | Servidor caído/saturado |
 
 ### Endpoint
 Una **dirección (URL) específica** de tu app que hace algo cuando alguien la visita. En `@app.get("/health")`, `/health` es un endpoint. Analogía: tu app es un edificio y cada endpoint es una **puerta** con su propósito (`/login`, `/reses`, `/reses/5`...). Detrás de cada puerta hay una función que atiende la petición.
