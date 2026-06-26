@@ -40,7 +40,7 @@ que el roadmap mapea a una fase. Marcados `[ ]` hasta que se construyen y valida
 ### 📱 UI — Interfaz
 - [ ] **UI-01**: La interfaz es usable desde un teléfono Android (mobile-first, en español).
 
-> Nota transversal: todos los requisitos de INV, FOTO, VAC y VEN están **acotados al dueño** — cada usuario opera solo sobre sus propios registros (ver USR-01).
+> Nota transversal: aunque los requisitos dicen "el papá" (usuario arquetipo), aplican a **cualquier usuario**. Todo usuario —el papá y cada cliente— ingresa **él mismo y manualmente** sus reses, su información y sus fotos, y gestiona sus vacunas/ventas. Todos los requisitos de INV, FOTO, VAC y VEN están **acotados al dueño** (ver USR-01). Lo único reservado al admin es crear cuentas (USR-02).
 
 ---
 
