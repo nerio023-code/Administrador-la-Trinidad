@@ -15,6 +15,10 @@ que el roadmap mapea a una fase. Marcados `[ ]` hasta que se construyen y valida
 - [ ] **AUTH-02**: El papá permanece logueado entre páginas (sesión persistente).
 - [ ] **AUTH-03**: El papá cierra sesión desde cualquier página.
 
+### 👤 USR — Cuentas y aislamiento (multi-tenant)
+- [ ] **USR-01**: Cada usuario solo ve y gestiona sus propias reses, vacunas, ventas y fotos (aislamiento de datos por dueño; protección IDOR en el backend).
+- [ ] **USR-02**: El administrador (Nerio) crea cuentas para nuevos usuarios (los amigos del papá); no hay registro público.
+
 ### 🐄 INV — Inventario y clasificación de reses
 - [ ] **INV-01**: El papá registra una res nueva con nombre, sexo, fecha de nacimiento, categoría (becerro/a, maute/a, novillo/a, vaca/toro), estado productivo (productiva/escotera) y ubicación (en la finca / fuera de la finca).
 - [ ] **INV-02**: El papá ve la lista de todas sus reses activas.
@@ -36,6 +40,8 @@ que el roadmap mapea a una fase. Marcados `[ ]` hasta que se construyen y valida
 ### 📱 UI — Interfaz
 - [ ] **UI-01**: La interfaz es usable desde un teléfono Android (mobile-first, en español).
 
+> Nota transversal: todos los requisitos de INV, FOTO, VAC y VEN están **acotados al dueño** — cada usuario opera solo sobre sus propios registros (ver USR-01).
+
 ---
 
 ## v2 / Diferido
@@ -47,6 +53,7 @@ Cosas que importan pero NO entran en v1 (se construyen por capas después):
 - Reparto/beneficio de reses "a medias" (calcular el monto del socio al vender).
 - Soporte offline / PWA y app nativa Android.
 - Categoría auto-derivada de edad+sexo.
+- Auto-registro público de usuarios (verificación por email, recuperación de contraseña).
 
 ---
 
@@ -66,20 +73,22 @@ Mapa requisito → fase. Se llena cuando se cree el ROADMAP.md.
 
 | REQ-ID | Fase | Estado |
 |--------|------|--------|
-| AUTH-01 | — | Pending |
-| AUTH-02 | — | Pending |
-| AUTH-03 | — | Pending |
-| INV-01 | — | Pending |
-| INV-02 | — | Pending |
-| INV-03 | — | Pending |
-| INV-04 | — | Pending |
-| INV-05 | — | Pending |
-| INV-06 | — | Pending |
-| FOTO-01 | — | Pending |
-| VAC-01 | — | Pending |
-| VAC-02 | — | Pending |
-| VEN-01 | — | Pending |
-| UI-01 | — | Pending |
+| AUTH-01 | 2 — Autenticación | Pending |
+| AUTH-02 | 2 — Autenticación | Pending |
+| AUTH-03 | 2 — Autenticación | Pending |
+| USR-01 | 3 — Inventario | Pending |
+| USR-02 | 2 — Autenticación | Pending |
+| INV-01 | 3 — Inventario | Pending |
+| INV-02 | 3 — Inventario | Pending |
+| INV-03 | 3 — Inventario | Pending |
+| INV-04 | 3 — Inventario | Pending |
+| INV-05 | 3 — Inventario | Pending |
+| INV-06 | 3 — Inventario | Pending |
+| FOTO-01 | 4 — Foto | Pending |
+| VAC-01 | 5 — Vacunación | Pending |
+| VAC-02 | 5 — Vacunación | Pending |
+| VEN-01 | 6 — Venta | Pending |
+| UI-01 | 7 — Pulido UI | Pending |
 
 ---
-*15 requisitos v1 · 6 categorías · creado 2026-06-25*
+*17 requisitos v1 · 7 categorías · creado 2026-06-25 · multi-tenant añadido 2026-06-26*

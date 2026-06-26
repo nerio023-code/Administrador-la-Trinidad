@@ -4,6 +4,8 @@
 
 Aplicación web para que el papá de Nerio gestione la granja familiar de ganado **La Trinidad** (~50–200 animales), reemplazando el control en papel por un sistema digital. Es también un **proyecto de aprendizaje**: Nerio escribe el backend para mejorar sus skills de Python y ciberseguridad web, mientras Claude actúa como mentor y construye el frontend.
 
+El usuario principal es el papá, pero se diseña como **multi-tenant simple**: es posible que algunos amigos ganaderos (≤10 usuarios en total) quieran usarlo, cada uno gestionando **su propio hato de forma aislada**. Esto se contempla desde el día 0 a nivel de datos (cada registro tiene dueño) para no tener que migrar después.
+
 ## Core Value
 
 El papá puede **registrar y consultar el inventario de sus animales** de forma confiable desde su teléfono. Si todo lo demás falla, esto debe funcionar.
@@ -48,13 +50,15 @@ El papá puede **registrar y consultar el inventario de sus animales** de forma 
 - **App nativa de Android en v1** — primero la web; convertir a Android (PWA → Capacitor → nativa) viene después. Construir API-first deja la puerta abierta.
 - **Reproducción, peso y reportes financieros en v1** — importan, pero se construyen en capas SOBRE el inventario en milestones posteriores. (Nota: la **vacunación básica** y el **registro de venta** SÍ entran en v1, construidos por capas encima del inventario.)
 - **Reparto/beneficio de reses "a medias" en v1** — solo se registra si la res está en la finca o fuera de ella; calcular el reparto al socio se reconsidera después.
-- **RBAC complejo, MFA, WAF, Redis, microservicios** — sobre-ingeniería para una granja familiar; se reconsidera solo si el proyecto crece mucho.
+- **RBAC (roles), MFA, WAF, Redis, microservicios** — sobre-ingeniería para ≤10 usuarios conocidos; se reconsidera solo si el proyecto crece mucho. (Nota: el **multi-tenant simple** —aislamiento de datos por dueño + un flag `es_admin`— SÍ entra; lo que se descarta es la jerarquía de roles/permisos completa.)
+- **Auto-registro público de usuarios en v1** — las cuentas las crea el admin (Nerio) manualmente; sin registro abierto se evita verificación por email, recuperación de contraseña y bots. Se reconsidera si crece la base de usuarios.
 - **Inteligencia artificial** — este proyecto no usa IA por ahora (posible futuro: reconocer animales por foto).
 - **Migrar datos antiguos** — el control actual es en papel; no hay datos digitales que importar.
 
 ## Context
 
 - **Usuario final:** el papá de Nerio, **no técnico**, usa **Android en el teléfono**, a veces en el campo con señal intermitente. La interfaz debe ser muy simple y en español.
+- **Usuarios potenciales:** posiblemente algunos amigos ganaderos del papá (≤10 en total). Cada uno gestiona su propio hato, aislado del resto. Nerio (admin) crea las cuentas; no hay registro público.
 - **Escala:** ~50–200 animales. Importa la claridad y un rendimiento razonable, no "big data".
 - **Identificación de animales:** hoy se identifican por **nombre**, que NO es único. Internamente cada animal lleva un **ID único automático**; el nombre es solo un campo más.
 - **Experiencia previa de Nerio:** Python básico; ya usó Flask y Django; tiene una app de fitness (Pentagon Strength) en producción con Django; despliega en **Render** (Railway le dio problemas → evitar Railway).
@@ -65,7 +69,9 @@ El papá puede **registrar y consultar el inventario de sus animales** de forma 
 
 - **Tech stack**: FastAPI + Jinja2/CSS + SQLite→PostgreSQL + SQLModel + login con sesiones (Argon2) — elegido para aprender un framework nuevo (FastAPI), mantener todo en Python, y dejar abierta la futura app Android (API-first).
 - **Plataforma del usuario**: web mobile-first para Android — porque el papá usa el teléfono.
-- **Seguridad**: baseline obligatorio v1 (Argon2, cookies seguras, CSRF manual —FastAPI no lo trae—, validación Pydantic, auto-escape Jinja2, `.env`, cabeceras) — seguridad desde el día 0, no como parche.
+- **Seguridad**: baseline obligatorio v1 (Argon2, cookies seguras, CSRF manual —FastAPI no lo trae—, validación Pydantic, auto-escape Jinja2, `.env`, cabeceras, rate limiting en login) — seguridad desde el día 0, no como parche.
+- **Multi-tenant**: cada registro (res, vacuna, venta, foto) lleva `usuario_id` (dueño) desde el día 0; toda consulta filtra por el usuario logueado; **protección IDOR obligatoria** (verificar propiedad del recurso en el backend). Sesiones server-side (no JWT) en v1.
+- **Flexibilidad**: arquitectura en capas (`routers/` → `services/` → `models/`) + migraciones Alembic + config por entorno — para que añadir features (reproducción, peso) o cambiar de SQLite a Postgres no obligue a reescribir.
 - **Idioma del código**: español sin acentos/ñ en identificadores; interfaz en español con acentos — claridad para Nerio y el dominio, evitando problemas de codificación.
 - **Entorno**: `uv` para dependencias; fijar Python estable (3.12/3.13) porque la 3.14 instalada es muy nueva para algunas librerías.
 - **Despliegue**: Render (no Railway).
@@ -89,6 +95,11 @@ El papá puede **registrar y consultar el inventario de sus animales** de forma 
 | Vacunación y venta dentro de v1, por capas | El papá las quiere; se montan SOBRE el inventario para no romper el valor central | — Pending |
 | Edad calculada, no almacenada | La fecha de nacimiento no cambia; la edad sí — se deriva para no quedar obsoleta | — Pending |
 | Ubicación simplificada (en finca / fuera) | v1 solo necesita saber dónde está la res, no el reparto con el socio | — Pending |
+| Multi-tenant simple desde el día 0 (`usuario_id` en cada registro) | Posibles amigos clientes (≤10); meter tenancy después con datos en prod es muy caro | — Pending |
+| Admin crea cuentas (sin auto-registro) | ≤10 usuarios conocidos; evita verificación email/recuperación/bots y reduce superficie de ataque | — Pending |
+| Mini-flag `es_admin` en vez de RBAC | Solo se necesita "dueño de su hato" + un admin que crea cuentas; RBAC es sobre-ingeniería | — Pending |
+| Sesiones server-side (no JWT) | App que renderiza HTML; sesiones son más simples y seguras. JWT se reconsidera al hacer la API para Android | — Pending |
+| Arquitectura en capas + Alembic | Flexibilidad: añadir features o migrar la BD sin reescribir | — Pending |
 
 ## Evolution
 
@@ -108,4 +119,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-25 — alcance v1 ampliado (clasificación, foto/Cloudflare R2, vacunación, venta)*
+*Last updated: 2026-06-26 — multi-tenant simple (≤10 usuarios, aislamiento por dueño, admin crea cuentas)*
