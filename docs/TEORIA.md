@@ -1,0 +1,199 @@
+# 📚 Teoría — Administrador La Trinidad
+
+Cuaderno de conceptos que vamos aprendiendo al construir el proyecto.
+Cada vez que se explica algo nuevo, se añade aquí. Base para un documento de estudio futuro.
+
+---
+
+## Índice
+1. [Herramientas y entorno](#1-herramientas-y-entorno)
+2. [La terminal](#2-la-terminal)
+3. [Git — control de versiones](#3-git--control-de-versiones)
+4. [Ingeniería de requisitos](#4-ingeniería-de-requisitos)
+5. [Arquitectura y flexibilidad](#5-arquitectura-y-flexibilidad)
+6. [Seguridad](#6-seguridad)
+7. [Modelado de datos](#7-modelado-de-datos)
+
+---
+
+## 1. Herramientas y entorno
+
+### uv
+Gestor de proyectos Python *todo-en-uno* (escrito en Rust, muy rápido). Reemplaza a varias herramientas:
+- `pip` → instalar paquetes
+- `venv`/`virtualenv` → entornos aislados
+- `pyenv` → manejar versiones de Python
+
+Comandos clave:
+- `uv init --python 3.13` → inicializa el proyecto fijando la versión de Python.
+- `uv add <paquete>` → instala una librería, la anota en `pyproject.toml` y actualiza `uv.lock`.
+- `uv run <comando>` → ejecuta algo dentro del entorno del proyecto.
+
+### Entorno virtual (`.venv/`)
+Carpeta aislada donde viven SOLO las librerías de este proyecto. Evita que choquen con otros proyectos o con el Python del sistema. `uv` la crea y maneja sola. **No se sube a git** (se regenera desde `uv.lock`).
+
+### `pyproject.toml`
+El "carné de identidad" del proyecto (estándar moderno). Declara: nombre, versión, qué Python necesita (`requires-python`) y la lista de **dependencias**. Reemplaza al viejo `requirements.txt` + `setup.py`.
+
+### `.python-version`
+Archivito que contiene la versión fijada (ej. `3.13`). Es la "tachuela": quien clone el repo usa exactamente ese Python.
+
+### `uv.lock` (candado de versiones)
+Anota las versiones EXACTAS de TODAS las dependencias (y las dependencias de las dependencias). Garantiza que en tu Mac, en Render y en otra máquina se instale *exactamente lo mismo*. **Sí se sube a git.**
+
+### Por qué Python 3.13 y no 3.14
+La 3.14 es demasiado nueva: algunas librerías aún no la soportan. La 3.13 es estable y madura → el punto dulce. Cambiar de versión con uv es un solo comando.
+
+---
+
+## 2. La terminal
+
+### Cómo interpreta los comandos
+Lo primero que escribes y luego Enter, la terminal lo trata como un **programa a ejecutar**. Por eso escribir el nombre de una carpeta (ej. `.venv/`) da `permission denied`: una carpeta no es un programa ejecutable.
+
+### Heredoc — crear archivos desde la terminal
+```bash
+cat > archivo.txt << 'EOF'
+contenido
+del archivo
+EOF
+```
+`cat > archivo << 'EOF'` escribe todo lo que pongas entre los marcadores `EOF` dentro del archivo. Las comillas en `'EOF'` evitan que la terminal interprete símbolos como `$` (los deja literales).
+
+---
+
+## 3. Git — control de versiones
+
+### ¿Qué es?
+Sistema que guarda la **historia completa** del proyecto y te deja viajar por ella. Resuelve el caos de carpetas tipo `proyecto_final_v2_AHORA_SI`. Permite: volver atrás, ver qué cambió, experimentar sin miedo y trabajar en equipo.
+
+### Conceptos clave
+- **Repositorio (repo):** el proyecto bajo el cuidado de git. La historia vive en la carpeta oculta `.git/` (no tocar).
+- **Commit:** una "foto" guardada del proyecto en un momento, con un mensaje. La cadena de commits es la historia.
+- **Hash:** el identificador único de cada commit (ej. `c36ceea`).
+
+### Los dos pasos de un commit
+1. `git add <archivos>` (o `git add .`) → **preparar** (staging): elegir qué entra en la foto.
+2. `git commit -m "mensaje"` → **guardar** la foto en la historia.
+
+Son dos pasos para que TÚ decidas qué entra en cada commit.
+
+### Conventional Commits (convención de mensajes)
+Cada mensaje empieza con un tipo:
+- `feat:` nueva funcionalidad
+- `fix:` arreglo de bug
+- `chore:` mantenimiento/configuración
+- `docs:` documentación
+- `refactor:`, `test:`, `security:`, ...
+
+### Ver la historia
+```bash
+git log --oneline
+git status        # qué archivos son nuevos/modificados, qué ignora git
+```
+
+### Volver a versiones anteriores (4 formas)
+| Quiero... | Comando | ¿Seguro? |
+|-----------|---------|----------|
+| Ver una versión vieja (mirar) | `git checkout <hash>` → volver con `git switch -` | ✅ |
+| Deshacer ediciones NO guardadas | `git restore <archivo>` (o `git restore .`) | ✅ |
+| Deshacer un commit YA hecho | `git revert <hash>` (crea un commit que lo cancela; no borra historia) | ✅ recomendado |
+| Borrar commits recientes | `git reset --hard <hash>` | ⚠️ destructivo |
+
+**Regla de oro:** para deshacer algo guardado usa `git revert`. Antes de cualquier maniobra, `git log --oneline` para saber dónde estás.
+
+### GitHub
+Página web donde *subes* (respaldas) tu repositorio en la nube. Git vive en tu Mac; GitHub es la copia online. Render lee tu repo de GitHub para desplegar la app.
+
+---
+
+## 4. Ingeniería de requisitos
+
+### Requisito atómico
+Una sola capacidad por requisito. Pista de que hay que partir: una "**y**" que une dos acciones distintas (ej. "sesión persistente **y** cerrar sesión" → dos requisitos). Se separa cuando cada parte puede construirse/fallar por separado; se mantiene junto cuando es una sola acción aunque tenga varios campos (ej. "registrar res con nombre, sexo, fecha..." es UN requisito).
+
+Un buen requisito es: **específico y testeable** ("el papá inicia sesión con usuario y contraseña"), **centrado en el usuario** ("el papá puede X", no "el sistema hace Y") y **atómico**.
+
+### v1 / v2 / Out of Scope
+- **v1:** lo que SÍ se construye ahora.
+- **v2 / Diferido:** importa, pero se hace después (deja por escrito que no se olvidó).
+- **Out of Scope:** se descarta con razón (la intención: "esto no es para este proyecto").
+
+### Trazabilidad
+Tabla que mapea cada requisito (por su ID, ej. `INV-03`) a su fase. Sirve de checklist: si un requisito queda sin fase, algo se escapó.
+
+---
+
+## 5. Arquitectura y flexibilidad
+
+### "Escala para el problema que tienes, no el que fantaseas"
+Un manual es una guía, no un dogma. Se aplica lo que aporta y se descarta la sobre-ingeniería (ej. RBAC, MFA, Redis, WAF para ≤10 usuarios conocidos).
+
+### Arquitectura en capas
+`routers/` (reciben requests) → `services/` (lógica de negocio) → `models/` (datos). Añadir una feature nueva mañana es un módulo nuevo, no reescribir lo viejo. Esto da **flexibilidad**.
+
+### Migraciones (Alembic)
+La base de datos *evoluciona* sin perder datos: agregar una columna = una migración, no recrear la tabla.
+
+### Config por entorno
+Pasar de SQLite (desarrollo) a PostgreSQL (producción) es cambiar una variable, no el código.
+
+---
+
+## 6. Seguridad
+> Principio base: la seguridad no es una feature que se agrega al final, es la base que se diseña desde el día 0.
+
+### Secretos fuera del código (`.env` + `.gitignore`)
+Las claves (Cloudflare, clave de sesiones) van en un archivo `.env` que **NUNCA** se sube a git (va en `.gitignore`). Subir secretos a git es la fuga #1 de los principiantes.
+
+### `.gitignore`
+Lista de archivos/carpetas que git debe ignorar. En este proyecto: `.venv/` (pesado, recreable), `.env` (secretos), `*.db` (datos locales), `__pycache__/` (basura), `.DS_Store` (mac).
+
+### OWASP — riesgos comunes y su defensa
+- **SQL Injection:** usar siempre ORM (SQLModel), nunca concatenar SQL con input del usuario.
+- **XSS (Cross-Site Scripting):** escapar las salidas en las plantillas. Jinja2 lo hace por defecto (auto-escape) — no desactivarlo.
+- **CSRF:** token CSRF en todo formulario POST (FastAPI no lo trae; se hace manual).
+- **IDOR:** verificar en el backend que el recurso pedido es del usuario logueado (ver multi-tenancy).
+- **Misconfiguration:** `DEBUG=False` en producción; no mostrar errores detallados al usuario.
+
+### Otras medidas del baseline
+- **Argon2** para hashear contraseñas (nunca en texto plano).
+- **Cookies seguras:** HttpOnly + Secure + SameSite, con expiración.
+- **Rate limiting** en el login (anti fuerza bruta).
+- **Validación estricta** de inputs (Pydantic: tipos, longitudes).
+- **Cabeceras de seguridad:** CSP, HSTS, X-Frame-Options, X-Content-Type-Options, CORS.
+- **HTTPS + HSTS** en producción.
+- **`uv pip audit`** para detectar dependencias vulnerables.
+
+### Sesiones vs JWT
+- **Sesiones server-side:** el servidor recuerda quién eres (cookie de sesión). Más simple y seguro para apps que renderizan HTML. → Lo que usamos en v1.
+- **JWT:** un token que el cliente guarda. Útil para APIs/SPAs. Se reconsidera cuando se haga la API para la app Android.
+
+### Multi-tenancy (varios usuarios aislados)
+Una sola app, varios usuarios, **cada uno ve solo sus datos**. Se logra con un campo `usuario_id` (dueño) en cada registro y filtrando toda consulta por el usuario logueado. Aquí la **protección IDOR** pasa de teórica a crítica: sin ella, el usuario A vería las reses del usuario B cambiando un número en la URL.
+
+### Seguridad en subida de archivos (la foto)
+Subir archivos es un punto peligroso. Defensas: validar el tipo real (no solo la extensión), limitar el tamaño, **re-codificar la imagen** para limpiar contenido malicioso, no confiar en el nombre del archivo, generar una clave/nombre seguro.
+
+### Cloudflare R2 / S3
+R2 es almacenamiento de objetos (archivos) **compatible con S3** (el estándar de la industria). Se usa con la librería `boto3`. Se eligió porque el disco de Render es **efímero** (se borra al redesplegar) y R2 persiste las fotos. Aprender S3 es una skill transferible.
+
+---
+
+## 7. Modelado de datos
+
+### Guarda lo que no cambia, deriva lo que cambia
+La **edad** NO se almacena: se guarda la **fecha de nacimiento** (no cambia) y la edad se **calcula** al mostrarla. Si guardaras la edad, mañana estaría desactualizada.
+
+### Clave única estable
+Cada res lleva un **ID único automático** como clave confiable. El **nombre** es solo un campo más (no es único ni estable). La foto ayuda a identificar visualmente reses con el mismo nombre.
+
+### Soft delete
+Marcar un registro como "vendida/muerta" en vez de borrarlo de verdad (columna `estado_vida`). Conserva el historial.
+
+### Campos de auditoría
+`created_at` y `updated_at` en cada registro: cuándo se creó y cuándo se modificó por última vez.
+
+---
+
+*Documento vivo — se amplía conforme avanzamos.*
