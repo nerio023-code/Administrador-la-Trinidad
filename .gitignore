@@ -1,0 +1,18 @@
+# Entorno virtual (uv lo recrea desde uv.lock)
+.venv/
+
+# Secretos — NUNCA subir a git
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Base de datos local de desarrollo
+*.db
+*.sqlite3
+
+# macOS
+.DS_Store
