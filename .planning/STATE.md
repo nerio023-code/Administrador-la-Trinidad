@@ -1,14 +1,28 @@
 # Project State — Administrador La Trinidad
 
-**Status:** ready_to_plan
+**Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 1 — Cimientos (no iniciada)
-**Next Action:** planificar la Fase 1 (`/gsd-plan-phase 1`) o construirla directamente contigo
+**Current Phase:** 1 — Cimientos (EN PROGRESO)
+**Next Action:** Fase 1, Paso 6 — configuración + `.env`
 **Last Updated:** 2026-06-26
 
 ## Current Position
 - Planificación completa: PROJECT.md, REQUIREMENTS.md (17 reqs), ROADMAP.md (8 fases), config.json.
-- Ninguna fase ejecutada todavía. Listo para empezar a construir.
+- Construyendo la Fase 1 paso a paso con Nerio (sin agentes).
+
+## Progreso Fase 1 — Cimientos (10 pasos)
+1. [x] Instalar uv (0.11.24)
+2. [x] `uv init` + fijar Python 3.13 (.venv creado)
+3. [x] Instalar deps base (fastapi, uvicorn, sqlmodel, alembic, pydantic-settings, jinja2)
+4. [x] Estructura en capas (`app/core,routers,services,models,templates,static`)
+5. [x] `app/main.py` con endpoint `/health` — servidor corriendo OK (commit 4361c1f)
+6. [ ] Configuración + `.env` (pydantic-settings, .env.example) ← AQUÍ
+7. [ ] Cabeceras de seguridad (middleware)
+8. [ ] Base de datos (SQLModel) + Alembic
+9. [ ] pytest + primer test
+10. [ ] README + commit final de fase
+
+Doc de aprendizaje: `docs/TEORIA.md` (se amplía en cada paso).
 
 ## Modo de trabajo (importante)
 - **Sin subagentes.** Nerio quiere trabajar solo conmigo, paso a paso, entendiendo cada parte para aprender.

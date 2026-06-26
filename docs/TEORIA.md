@@ -149,6 +149,25 @@ Pasar de SQLite (desarrollo) a PostgreSQL (producción) es cambiar una variable,
 ### Secretos fuera del código (`.env` + `.gitignore`)
 Las claves (Cloudflare, clave de sesiones) van en un archivo `.env` que **NUNCA** se sube a git (va en `.gitignore`). Subir secretos a git es la fuga #1 de los principiantes.
 
+### Configuración fuera del código (regla 12-factor)
+La configuración (lo que cambia según el entorno o es secreto) va **fuera del código**, en variables de entorno. Beneficios: seguridad (secretos no en git) y flexibilidad (misma app, distinta config en dev vs prod). Tres piezas:
+- **`.env`** → valores reales, incluidos secretos. NO va a git (vive solo en tu máquina).
+- **`.env.example`** → plantilla con los nombres de las variables, SIN valores reales. SÍ va a git (documenta qué se necesita).
+- **`pydantic-settings`** → librería que lee y **valida** el `.env` (clase `BaseSettings`).
+
+Generar una clave secreta segura:
+```bash
+uv run python -c "import secrets; print(secrets.token_hex(32))"
+```
+`secrets` genera aleatoriedad criptográficamente segura (no uses `random` para esto).
+
+### Gestión de la SECRET_KEY
+La `SECRET_KEY` firma las cookies de sesión y los tokens CSRF; si se filtra, alguien podría falsificar sesiones. Reglas:
+- Vive en el `.env` (local). NUNCA en git, chats, capturas ni compartida.
+- **Dev y producción usan claves DISTINTAS.**
+- En producción (Render) NO se sube el `.env`: la clave se pone como **variable de entorno** en el panel del servicio.
+- La de dev es regenerable (perderla solo cierra sesiones). La de prod conviene respaldarla en un **gestor de contraseñas**.
+
 ### `.gitignore`
 Lista de archivos/carpetas que git debe ignorar. En este proyecto: `.venv/` (pesado, recreable), `.env` (secretos), `*.db` (datos locales), `__pycache__/` (basura), `.DS_Store` (mac).
 
@@ -246,6 +265,11 @@ El patrón base de toda app web:
 6. El navegador muestra la respuesta.
 
 Métodos HTTP comunes: **GET** (leer), **POST** (crear/enviar formulario), **PUT/PATCH** (actualizar), **DELETE** (borrar).
+
+### Endpoint
+Una **dirección (URL) específica** de tu app que hace algo cuando alguien la visita. En `@app.get("/health")`, `/health` es un endpoint. Analogía: tu app es un edificio y cada endpoint es una **puerta** con su propósito (`/login`, `/reses`, `/reses/5`...). Detrás de cada puerta hay una función que atiende la petición.
+
+**En seguridad:** cada endpoint es un **punto de entrada** = parte de la **superficie de ataque**. Proteger endpoints = exigir login en las puertas privadas, validar lo que entra, rate limiting. Un endpoint sin protección es una puerta abierta.
 
 ---
 
