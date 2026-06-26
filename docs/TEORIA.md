@@ -51,6 +51,9 @@ La 3.14 es demasiado nueva: algunas librerías aún no la soportan. La 3.13 es e
 ### Cómo interpreta los comandos
 Lo primero que escribes y luego Enter, la terminal lo trata como un **programa a ejecutar**. Por eso escribir el nombre de una carpeta (ej. `.venv/`) da `permission denied`: una carpeta no es un programa ejecutable.
 
+### Buffer del editor vs archivo en disco
+Cuando escribes en un editor (VS Code), el texto vive primero en la **memoria del editor** (*buffer*). Solo al guardar (`Cmd+S`) se **escribe al disco**. Programas como `cat`, `python` o `uvicorn` leen el **disco**, no tu buffer. Por eso: si no guardas, ven el archivo viejo/vacío. Pista en VS Code: un **punto ●** en la pestaña = cambios sin guardar.
+
 ### Heredoc — crear archivos desde la terminal
 ```bash
 cat > archivo.txt << 'EOF'
@@ -193,6 +196,56 @@ Marcar un registro como "vendida/muerta" en vez de borrarlo de verdad (columna `
 
 ### Campos de auditoría
 `created_at` y `updated_at` en cada registro: cuándo se creó y cuándo se modificó por última vez.
+
+---
+
+## 8. FastAPI — estructura y arranque
+
+### Estructura en capas (carpeta `app/`)
+- `app/main.py` → crea la app FastAPI (punto de entrada)
+- `app/core/` → configuración, seguridad, utilidades centrales
+- `app/routers/` → definen las rutas/endpoints (reciben requests)
+- `app/services/` → lógica de negocio
+- `app/models/` → modelos de datos (tablas de la BD)
+- `app/templates/` → plantillas HTML (Jinja2)
+- `app/static/` → CSS, imágenes, JS
+
+### `__init__.py`
+Archivo (normalmente vacío) que marca una carpeta como **paquete de Python**, para poder importar desde ella (ej. `from app.core import config`).
+
+### Crear la app y un endpoint
+```python
+from fastapi import FastAPI
+app = FastAPI(title="...")
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+```
+- `@app.get("/health")` → decorador: registra que un GET a `/health` ejecuta esa función.
+- Devolver un `dict` → FastAPI lo convierte a JSON automáticamente.
+
+### Arrancar el servidor
+```bash
+uv run uvicorn app.main:app --reload
+```
+- `uv run` → dentro del entorno del proyecto.
+- `app.main:app` → del archivo `app/main.py`, toma el objeto `app`.
+- `--reload` → reinicia solo al cambiar el código (solo en desarrollo).
+
+### Documentación automática
+FastAPI genera sola una interfaz interactiva en `/docs` (Swagger UI) con todos tus endpoints. Gratis.
+
+### El ciclo petición → respuesta (request/response)
+El patrón base de toda app web:
+1. El navegador manda una **petición HTTP** (ej. GET a `/health`).
+2. El servidor (uvicorn) la recibe.
+3. FastAPI empareja la URL con la función decorada (`@app.get("/health")`).
+4. La función se ejecuta y **devuelve** un valor.
+5. FastAPI lo convierte a JSON (o HTML) y lo manda de vuelta.
+6. El navegador muestra la respuesta.
+
+Métodos HTTP comunes: **GET** (leer), **POST** (crear/enviar formulario), **PUT/PATCH** (actualizar), **DELETE** (borrar).
 
 ---
 
