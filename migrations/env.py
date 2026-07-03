@@ -8,8 +8,9 @@ from alembic import context
 # Configuracion de la app (URL de la base de datos)
 from app.core.config import settings
 
-# Importa aqui los modelos para que Alembic los "vea" al autogenerar.
-# (Se iran agregando en las proximas fases, ej: from app.models.usuario import Usuario)
+# Importa el paquete de modelos para que se registren en SQLModel.metadata.
+# Asi Alembic los "ve" al autogenerar migraciones.
+import app.models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)
