@@ -27,3 +27,15 @@ def usuario_actual(request: Request) -> Usuario:
         )
 
     return user
+
+
+def admin_actual(request: Request) -> Usuario:
+    """Como usuario_actual, pero ademas exige que el usuario sea administrador."""
+    usuario = usuario_actual(request)
+    if not usuario.es_admin:
+        # Esta logueado, pero no tiene permiso: 403 Prohibido
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes permiso para esta accion",
+        )
+    return usuario

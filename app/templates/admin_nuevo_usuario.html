@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta — La Trinidad{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <a href="/" class="brand">
+        <span class="mark">🐂</span>
+        La Trinidad
+    </a>
+    <span class="user">{{ admin.nombre }}</span>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Crear cuenta</h1>
+    <hr class="filete">
+    <p class="subtitulo">Da de alta un usuario nuevo para que gestione su propio hato.</p>
+
+    {% if ok %}
+    <div class="alert ok" role="status">
+        <span>✔</span>
+        <span>{{ ok }}</span>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert error" role="alert">
+        <span>⚠</span>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <form method="post" action="/admin/usuarios/nuevo">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="field">
+            <label for="usuario">Usuario (para iniciar sesión)</label>
+            <input type="text" id="usuario" name="usuario" value="{{ usuario or '' }}"
+                   autocomplete="off" required autofocus>
+        </div>
+
+        <div class="field">
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" name="nombre" value="{{ nombre or '' }}"
+                   autocomplete="off" required>
+        </div>
+
+        <div class="field">
+            <label for="contrasena">Contraseña</label>
+            <input type="password" id="contrasena" name="contrasena"
+                   autocomplete="new-password" required>
+        </div>
+
+        <div class="field">
+            <label for="confirmar">Confirmar contraseña</label>
+            <input type="password" id="confirmar" name="confirmar"
+                   autocomplete="new-password" required>
+        </div>
+
+        <label class="check">
+            <input type="checkbox" name="es_admin" value="true">
+            Esta cuenta también es administradora
+        </label>
+
+        <button type="submit" class="btn">Crear cuenta</button>
+    </form>
+
+    <a href="/" class="volver">← Volver al inicio</a>
+</div>
+{% endblock %}

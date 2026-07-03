@@ -293,6 +293,38 @@ main.centrado {
     border: 1px solid rgba(162, 59, 42, .3);
 }
 
+.alert.ok {
+    color: var(--verde);
+    background: #e6efe4;
+    border: 1px solid rgba(50, 86, 54, .3);
+}
+
+/* Casilla de verificación (checkbox) */
+.check {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: 1.2rem;
+    font-size: .95rem;
+    color: var(--tinta-suave);
+}
+
+.check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--verde);
+    cursor: pointer;
+}
+
+/* Enlace de "volver" bajo una tarjeta */
+.volver {
+    display: block;
+    text-align: center;
+    margin-top: 1.1rem;
+    font-size: .9rem;
+    color: var(--tinta-suave);
+}
+
 /* ---------- Pie de página ---------- */
 .site-footer {
     text-align: center;

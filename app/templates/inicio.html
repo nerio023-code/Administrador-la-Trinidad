@@ -25,6 +25,10 @@
         Aquí vivirá tu inventario de reses. Lo construimos en el siguiente paso. 🐄
     </p>
 
+    {% if usuario.es_admin %}
+    <a href="/admin/usuarios/nuevo" class="btn mt">Crear cuenta</a>
+    {% endif %}
+
     <form method="post" action="/logout" class="mt">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button type="submit" class="btn secundario">Cerrar sesión</button>
