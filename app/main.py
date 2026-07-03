@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.sessions import SessionMiddleware
@@ -9,6 +10,9 @@ from app.core.security import register_security_headers
 from app.routers import auth, paginas
 
 app = FastAPI(title=settings.app_name, debug=settings.debug)
+
+# Sirve archivos estaticos (CSS, imagenes) desde /static
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 # Rate limiting: registra el limitador y el manejador del error 429
 app.state.limiter = limiter
