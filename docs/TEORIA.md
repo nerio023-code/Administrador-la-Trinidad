@@ -233,6 +233,10 @@ R2 es almacenamiento de objetos (archivos) **compatible con S3** (el estándar d
 - **Engine** → la conexión a la base de datos (se crea una vez, vive toda la app): `create_engine(url)`.
 - **Session** → una "conversación" con la BD para una operación/petición. Se abre, se usa, se cierra. En FastAPI se entrega con una dependencia (`get_session`) que la cierra sola.
 
+### Insertar y consultar con Session
+- **Insertar:** crear el objeto → `session.add(obj)` → `session.commit()` (lo escribe) → `session.refresh(obj)` (trae el id que asignó la BD).
+- **Consultar:** `session.exec(select(Modelo).where(condicion)).first()` (el primero o `None`) o `.all()` (lista).
+
 ### SQLite y `check_same_thread`
 SQLite es una BD en un solo archivo (cero configuración), ideal para desarrollo. Necesita `connect_args={"check_same_thread": False}` para usarse desde un servidor web (varios hilos).
 

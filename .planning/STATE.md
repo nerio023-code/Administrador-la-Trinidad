@@ -27,8 +27,8 @@
 ## Progreso Fase 2 — Autenticación (10 pasos)
 1. [x] Modelo `Usuario` + migración (tabla usuario creada, rev 3b2788bad731)
 2. [x] Servicio de contraseñas (Argon2) — hash_password/verify_password + 2 tests
-3. [ ] Bootstrap del primer admin ← AQUÍ
-4. [ ] Sesiones
+3. [x] Bootstrap del primer admin — script crear_admin, admin 'nerioluis11' (id=1)
+4. [ ] Sesiones ← AQUÍ
 5. [ ] Login (página + lógica) — AUTH-01, AUTH-02
 6. [ ] Guard login_required
 7. [ ] Logout — AUTH-03
