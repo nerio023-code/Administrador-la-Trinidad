@@ -24,6 +24,18 @@
 
 ✅ FASE 1 COMPLETA — cimientos listos (FastAPI, seguridad base, BD, tests, README).
 
+## Progreso Fase 2 — Autenticación (10 pasos)
+1. [x] Modelo `Usuario` + migración (tabla usuario creada, rev 3b2788bad731)
+2. [x] Servicio de contraseñas (Argon2) — hash_password/verify_password + 2 tests
+3. [ ] Bootstrap del primer admin ← AQUÍ
+4. [ ] Sesiones
+5. [ ] Login (página + lógica) — AUTH-01, AUTH-02
+6. [ ] Guard login_required
+7. [ ] Logout — AUTH-03
+8. [ ] CSRF + rate limiting
+9. [ ] Alta de cuentas (admin) — USR-02
+10. [ ] Tests de autenticación
+
 Doc de aprendizaje: `docs/TEORIA.md` (se amplía en cada paso).
 
 ## Modo de trabajo (importante)

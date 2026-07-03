@@ -213,6 +213,15 @@ Una sola app, varios usuarios, **cada uno ve solo sus datos**. Se logra con un c
 ### Seguridad en subida de archivos (la foto)
 Subir archivos es un punto peligroso. Defensas: validar el tipo real (no solo la extensión), limitar el tamaño, **re-codificar la imagen** para limpiar contenido malicioso, no confiar en el nombre del archivo, generar una clave/nombre seguro.
 
+### Mapa de seguridad del proyecto (por fase)
+- **Fase 1 (hecho):** cabeceras de seguridad, `.env` fuera de git, DEBUG por entorno.
+- **Fase 2 (auth):** Argon2, cookies seguras, CSRF, rate limiting, guard de sesión, mensajes genéricos en login (anti enumeración de usuarios), expiración de sesión.
+- **Fases 3+ (datos):** validación Pydantic, ORM (anti SQLi), auto-escape Jinja2 (anti XSS), IDOR/aislamiento por dueño, menor privilegio.
+- **Fase 4 (fotos):** validación de subidas (tipo real, tamaño, re-codificar, nombre seguro), límite de tamaño del request, claves R2 por usuario.
+- **Fase 8 (prod):** HTTPS+HSTS, DEBUG=False, secretos como env vars, `uv pip audit`, páginas de error propias, quizá desactivar `/docs`, Sentry, backups.
+- **Transversal:** nunca loguear secretos, commits sin secretos, tests de seguridad.
+- **Fuera a propósito (≤10 usuarios):** RBAC, MFA, WAF, Redis, staging.
+
 ### Cloudflare R2 / S3
 R2 es almacenamiento de objetos (archivos) **compatible con S3** (el estándar de la industria). Se usa con la librería `boto3`. Se eligió porque el disco de Render es **efímero** (se borra al redesplegar) y R2 persiste las fotos. Aprender S3 es una skill transferible.
 
@@ -237,6 +246,19 @@ Una **migración** es un archivo que describe un cambio en el esquema (crear tab
 
 La BD (`.db`) NO va a git; las **migraciones SÍ** (son el historial reproducible del esquema).
 
+### Las 3 capas: Modelo -> Migración -> Base de datos
+- **Modelo** (clase Python con `table=True`) = el plano de la tabla.
+- **Migración** (archivo de Alembic con `upgrade()`/`downgrade()`) = la orden de construcción/reversión.
+- **Base de datos** = la tabla real. Flujo: escribes el modelo -> `alembic revision --autogenerate` (compara modelo vs BD y genera la migración) -> `alembic upgrade head` (la aplica).
+
+### Opciones de `Field` en un modelo
+- `primary_key=True` → clave primaria (id único). Con `int | None` + `default=None`, la BD asigna el id sola.
+- `unique=True` → no se repite.
+- `index=True` → índice para buscar rápido.
+- `max_length=N` → tope de caracteres.
+- `default=valor` → valor por defecto fijo.
+- `default_factory=funcion` → valor calculado **en el momento** de crear la fila (ej. `lambda: datetime.now(timezone.utc)` para la fecha de creación; con `default=` todas saldrían iguales).
+
 ### `render_as_batch` (SQLite)
 SQLite no soporta bien `ALTER TABLE`; Alembic usa "batch mode" para recrear la tabla al modificarla. Se activa con `render_as_batch=True`.
 
@@ -260,6 +282,31 @@ Para que los tests puedan importar `app`, se configura en `pyproject.toml`:
 [tool.pytest.ini_options]
 pythonpath = ["."]
 ```
+
+## 11. Autenticación y sesiones (Fase 2)
+
+### Modelo `Usuario` con hash Argon2
+- **Modelo** = clase Python que representa una **tabla** (SQLModel). `Usuario` guarda los usuarios.
+- **Hash** = la contraseña pasada por una "trituradora" de **un solo sentido**. NUNCA se guarda la contraseña real; se guarda el hash. Para verificar el login, se tritura lo que el usuario escribe y se comparan los hashes. No se puede revertir.
+- **Argon2** = el algoritmo de hashing moderno y seguro que usamos. Deliberadamente lento/pesado para resistir fuerza bruta.
+- Idea clave: si roban la BD, se llevan hashes inútiles, no contraseñas. Hashing ≠ cifrado (el cifrado es reversible; el hash no).
+- **Anatomía del hash:** `$argon2id$v=19$m=65536,t=3,p=4$<salt>$<hash>` → variante, versión, memoria (64 MB), iteraciones, paralelismo, salt aleatorio y el hash. El hash guarda sus propios parámetros, así `verify` sabe recrearlo.
+- **Salt:** valor aleatorio por contraseña → dos usuarios con la misma clave tienen hashes distintos (impide tablas precalculadas). Argon2 lo mete solo.
+- **Librería `argon2-cffi`:** `PasswordHasher().hash(pwd)` genera el hash; `.verify(hash, pwd)` **lanza `VerifyMismatchError`** si no coincide (no devuelve False) → se envuelve en try/except.
+
+### Login, sesiones y cookies seguras
+- HTTP es **stateless** (sin memoria): cada petición es independiente.
+- **Sesión** = la memoria del servidor de que "este visitante ya se identificó".
+- **Cookie** = dato pequeño que el navegador guarda y reenvía en cada petición. Tras el login, el servidor da una cookie de sesión; el navegador la manda en cada clic; el servidor sabe quién eres. (Analogía: la pulsera del concierto.)
+- **Cookies seguras** = flags de protección: **HttpOnly** (JS no la lee → anti robo por XSS), **Secure** (solo HTTPS), **SameSite** (no se envía desde otros sitios → ayuda anti CSRF), **expiración**.
+
+### CSRF y rate limiting (dos defensas distintas)
+- **CSRF (Cross-Site Request Forgery)** = un sitio malicioso engaña a tu navegador (que ya tiene tu sesión) para hacer una acción sin tu permiso; tu cookie viaja sola y la petición parece legítima.
+  - Protección: **token CSRF** = valor secreto y aleatorio en cada formulario propio. El sitio falso no lo conoce → su petición llega sin token y se rechaza.
+- **Rate limiting** = limitar cuántas veces se puede golpear un endpoint en cierto tiempo. En el login frena la **fuerza bruta** (responde `429`). (Analogía: cerradura que se traba con muchas llaves equivocadas.)
+
+### Alta de cuentas por el admin
+Crear cuentas nuevas solo lo hace el admin (Nerio, flag `es_admin`). Sin registro público → menos superficie de ataque, sin verificación por email ni bots. Para ≤10 usuarios conocidos es más simple y seguro.
 
 ## 7. Modelado de datos
 
