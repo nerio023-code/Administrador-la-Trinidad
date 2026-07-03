@@ -266,6 +266,19 @@ La BD (`.db`) NO va a git; las **migraciones SÍ** (son el historial reproducibl
 ### `render_as_batch` (SQLite)
 SQLite no soporta bien `ALTER TABLE`; Alembic usa "batch mode" para recrear la tabla al modificarla. Se activa con `render_as_batch=True`.
 
+## 12. Plantillas y rutas (Jinja2 + Router)
+
+### Plantillas Jinja2
+- `Jinja2Templates(directory="app/templates")` renderiza HTML. **Escapa automáticamente** las variables → anti-XSS.
+- Sintaxis: `{{ variable }}` imprime un valor (escapado); `{% ... %}` es lógica (`if`, `for`, `extends`, `block`).
+- **Herencia:** `base.html` define el esqueleto con `{% block content %}{% endblock %}` (huecos); las hijas hacen `{% extends "base.html" %}` y rellenan los bloques. El layout se escribe una vez y se reutiliza.
+- En FastAPI: `templates.TemplateResponse(request, "pagina.html", {"var": valor})`.
+
+### Router, Form y redirección
+- `APIRouter()` agrupa rutas en un módulo; se conecta con `app.include_router(router)`.
+- `Form(...)` recibe un campo de un formulario HTML (necesita `python-multipart`).
+- `RedirectResponse(url, status_code=303)` redirige tras un POST exitoso (patrón **POST-redirect-GET**: evita reenviar el formulario si recargas).
+
 ## 10. Testing (pytest)
 
 ### Qué es un test

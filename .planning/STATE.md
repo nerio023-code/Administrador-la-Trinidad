@@ -28,9 +28,9 @@
 1. [x] Modelo `Usuario` + migración (tabla usuario creada, rev 3b2788bad731)
 2. [x] Servicio de contraseñas (Argon2) — hash_password/verify_password + 2 tests
 3. [x] Bootstrap del primer admin — script crear_admin, admin 'nerioluis11' (id=1)
-4. [ ] Sesiones ← AQUÍ
-5. [ ] Login (página + lógica) — AUTH-01, AUTH-02
-6. [ ] Guard login_required
+4. [x] Sesiones — SessionMiddleware (cookie firmada), itsdangerous
+5. [x] Login (página + lógica) — AUTH-01, AUTH-02 ✓ (login funciona en /login)
+6. [ ] Guard login_required ← AQUÍ
 7. [ ] Logout — AUTH-03
 8. [ ] CSRF + rate limiting
 9. [ ] Alta de cuentas (admin) — USR-02
