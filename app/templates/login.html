@@ -1,24 +1,39 @@
 {% extends "base.html" %}
 
-{% block title %}Iniciar sesion — La Trinidad{% endblock %}
+{% block title %}Iniciar sesión — La Trinidad{% endblock %}
+{% block main_class %}centrado{% endblock %}
 
 {% block content %}
-<h1>Iniciar sesion</h1>
+<div class="card">
+    <img class="logo" src="/static/img/logo-web.png" alt="Administrador La Trinidad">
+    <h1>Iniciar sesión</h1>
+    <hr class="filete">
 
-{% if error %}
-<p role="alert">{{ error }}</p>
-{% endif %}
+    {% if error %}
+    <div class="alert error" role="alert">
+        <span>⚠</span>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
 
-<form method="post" action="/login">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <p>
-        <label for="usuario">Usuario</label><br>
-        <input type="text" id="usuario" name="usuario" required autofocus>
-    </p>
-    <p>
-        <label for="contrasena">Contrasena</label><br>
-        <input type="password" id="contrasena" name="contrasena" required>
-    </p>
-    <button type="submit">Entrar</button>
-</form>
+    <form method="post" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="field">
+            <label for="usuario">Usuario</label>
+            <input type="text" id="usuario" name="usuario"
+                   autocomplete="username" required autofocus>
+        </div>
+
+        <div class="field">
+            <label for="contrasena">Contraseña</label>
+            <input type="password" id="contrasena" name="contrasena"
+                   autocomplete="current-password" required>
+        </div>
+
+        <div class="field">
+            <button type="submit" class="btn">Entrar</button>
+        </div>
+    </form>
+</div>
 {% endblock %}

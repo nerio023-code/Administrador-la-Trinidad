@@ -4,10 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Administrador La Trinidad{% endblock %}</title>
+    <link rel="icon" href="/static/img/logo-web.png">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <main>
+    {% block header %}{% endblock %}
+
+    <main class="{% block main_class %}{% endblock %}">
         {% block content %}{% endblock %}
     </main>
+
+    <footer class="site-footer">
+        Administrador La Trinidad
+        <span class="sep">•</span>
+        Plataforma Integral de Fincas
+    </footer>
 </body>
 </html>

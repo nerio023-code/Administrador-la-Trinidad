@@ -2,14 +2,32 @@
 
 {% block title %}Inicio — La Trinidad{% endblock %}
 
-{% block content %}
-<h1>Hola, {{ usuario.nombre }}</h1>
-<p>
-    Has iniciado sesion como <strong>{{ usuario.usuario }}</strong>{% if usuario.es_admin %} (administrador){% endif %}.
-</p>
+{% block header %}
+<header class="site-header">
+    <a href="/" class="brand">
+        <span class="mark">🐂</span>
+        La Trinidad
+    </a>
+    <span class="user">{{ usuario.nombre }}</span>
+</header>
+{% endblock %}
 
-<form method="post" action="/logout">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button type="submit">Cerrar sesion</button>
-</form>
+{% block content %}
+<div class="card">
+    <h1>Hola, {{ usuario.nombre }}</h1>
+    <hr class="filete">
+    <p class="text-center subtitulo">
+        Sesión iniciada como <strong>{{ usuario.usuario }}</strong>{% if usuario.es_admin %}
+        · <span style="color: var(--dorado)">administrador</span>{% endif %}
+    </p>
+
+    <p class="text-center" style="color: var(--tinta-suave)">
+        Aquí vivirá tu inventario de reses. Lo construimos en el siguiente paso. 🐄
+    </p>
+
+    <form method="post" action="/logout" class="mt">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn secundario">Cerrar sesión</button>
+    </form>
+</div>
 {% endblock %}

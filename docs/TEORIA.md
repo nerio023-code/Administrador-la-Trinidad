@@ -13,6 +13,7 @@ Cada vez que se explica algo nuevo, se añade aquí. Base para un documento de e
 5. [Arquitectura y flexibilidad](#5-arquitectura-y-flexibilidad)
 6. [Seguridad](#6-seguridad)
 7. [Modelado de datos](#7-modelado-de-datos)
+8. [Frontend y diseño](#8-frontend-y-diseño)
 
 ---
 
@@ -437,6 +438,36 @@ Los que se usan en este proyecto:
 Una **dirección (URL) específica** de tu app que hace algo cuando alguien la visita. En `@app.get("/health")`, `/health` es un endpoint. Analogía: tu app es un edificio y cada endpoint es una **puerta** con su propósito (`/login`, `/reses`, `/reses/5`...). Detrás de cada puerta hay una función que atiende la petición.
 
 **En seguridad:** cada endpoint es un **punto de entrada** = parte de la **superficie de ataque**. Proteger endpoints = exigir login en las puertas privadas, validar lo que entra, rate limiting. Un endpoint sin protección es una puerta abierta.
+
+---
+
+## 8. Frontend y diseño
+
+### Archivos estáticos y `app.mount`
+Los **archivos estáticos** son archivos que el servidor entrega *tal cual*, sin procesarlos: imágenes, hojas de estilo (CSS), fuentes, iconos. Se llaman "estáticos" porque no cambian según el usuario (a diferencia de una página HTML dinámica, que se arma al momento con los datos de cada quien).
+
+Para servirlos en FastAPI se **monta** una carpeta:
+```python
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+```
+**Montar** = enchufarle a la app una mini-aplicación que se encarga de una ruta completa. Aquí: *todo lo que empiece por `/static/` lo maneja `StaticFiles` sirviendo archivos de `app/static`*. Regla de oro: `app.mount(...)` va **después** de `app = FastAPI(...)` (no puedes usar `app` antes de crearlo).
+
+### Páginas dinámicas (Jinja2)
+"Dinámico" significa que el HTML se **arma en el momento** con tus datos, no es un archivo fijo. `inicio.html` dice `Hola, {{ usuario.nombre }}` → Jinja2 reemplaza `{{ usuario.nombre }}` por el nombre real. Lo mismo con tu futura lista de reses.
+
+### CSP y fuentes locales (self-hosting)
+Nuestra cabecera de seguridad **CSP** (`default-src 'self'`) dice: *"solo carga recursos de mi propio servidor"*. Eso **bloquea** fuentes o estilos traídos de fuera (ej. Google Fonts por enlace). Solución alineada con la seguridad: **descargar las fuentes y guardarlas en el proyecto** (`app/static/fonts/`) y declararlas con `@font-face`. Ventajas: respeta la CSP, más rápido, y funciona sin internet.
+
+### CSS: variables y clases
+- **Variables CSS** (`--verde: #325636;` dentro de `:root`) = guardar un valor una vez y reutilizarlo (`color: var(--verde)`). Si cambias el tono, cambia en toda la web desde un solo lugar.
+- **Clases** (`.btn`, `.card`) = estilos con nombre que se aplican a cualquier elemento con `class="btn"`. Reutilizables.
+- **Mobile-first**: se diseña primero para el teléfono (columna angosta, botones amplios para el dedo) y luego se adapta a pantallas grandes.
+
+### Flujo de diseño de marca
+1. Sacar la **paleta** real del logo (muestrear los colores del PNG).
+2. Elegir **tipografías** con carácter pero legibles (aquí: Fraunces para títulos, Mulish para el cuerpo).
+3. Comprometerse con una **dirección estética** clara (la nuestra: "Hacienda" — verde bosque, dorado sello, crema papel).
+4. Optimizar imágenes para web (el logo pasó de 3.8 MB a 223 KB recortando el margen y redimensionando).
 
 ---
 
