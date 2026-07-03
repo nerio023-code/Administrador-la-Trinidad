@@ -322,6 +322,12 @@ pythonpath = ["."]
   - Protección: **token CSRF** = valor secreto y aleatorio en cada formulario propio. El sitio falso no lo conoce → su petición llega sin token y se rechaza.
 - **Rate limiting** = limitar cuántas veces se puede golpear un endpoint en cierto tiempo. En el login frena la **fuerza bruta** (responde `429`). (Analogía: cerradura que se traba con muchas llaves equivocadas.)
 
+### Dependencias (Depends) y guard de login
+- Una **dependencia** en FastAPI es una función que corre ANTES del endpoint; se inyecta con `Depends(funcion)`. Sirve para lógica compartida (ej. "¿está logueado?").
+- **Guard `usuario_actual`:** dependencia que lee `request.session.get("usuario_id")`. Si no hay sesión → redirige al login (`HTTPException(303, headers={"Location": "/login"})`). Si hay → busca y devuelve el usuario.
+- Se protege una ruta poniéndola como parámetro: `usuario: Usuario = Depends(usuario_actual)`.
+- `session.get(Modelo, id)` busca un registro por su clave primaria.
+
 ### Alta de cuentas por el admin
 Crear cuentas nuevas solo lo hace el admin (Nerio, flag `es_admin`). Sin registro público → menos superficie de ataque, sin verificación por email ni bots. Para ≤10 usuarios conocidos es más simple y seguro.
 

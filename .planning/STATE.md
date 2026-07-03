@@ -30,8 +30,8 @@
 3. [x] Bootstrap del primer admin — script crear_admin, admin 'nerioluis11' (id=1)
 4. [x] Sesiones — SessionMiddleware (cookie firmada), itsdangerous
 5. [x] Login (página + lógica) — AUTH-01, AUTH-02 ✓ (login funciona en /login)
-6. [ ] Guard login_required ← AQUÍ
-7. [ ] Logout — AUTH-03
+6. [x] Guard login_required — dependencia usuario_actual, pagina / protegida
+7. [ ] Logout — AUTH-03 ← AQUÍ
 8. [ ] CSRF + rate limiting
 9. [ ] Alta de cuentas (admin) — USR-02
 10. [ ] Tests de autenticación

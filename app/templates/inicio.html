@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio — La Trinidad{% endblock %}
+
+{% block content %}
+<h1>Hola, {{ usuario.nombre }}</h1>
+<p>
+    Has iniciado sesion como <strong>{{ usuario.usuario }}</strong>{% if usuario.es_admin %} (administrador){% endif %}.
+</p>
+
+<form method="post" action="/logout">
+    <button type="submit">Cerrar sesion</button>
+</form>
+{% endblock %}

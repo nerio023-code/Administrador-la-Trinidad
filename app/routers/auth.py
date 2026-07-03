@@ -28,7 +28,6 @@ def procesar_login(
             select(Usuario).where(Usuario.usuario == usuario)
         ).first()
 
-    # Mensaje generico: no revelamos si fallo el usuario o la clave (anti enumeracion)
     if user is None or not verify_password(contrasena, user.password_hash):
         return templates.TemplateResponse(
             request,
@@ -37,6 +36,5 @@ def procesar_login(
             status_code=401,
         )
 
-    # Credenciales correctas: guardamos el id del usuario en la sesion
     request.session["usuario_id"] = user.id
-    return RedirectResponse(url="/health", status_code=303)
+    return RedirectResponse(url="/", status_code=303)
