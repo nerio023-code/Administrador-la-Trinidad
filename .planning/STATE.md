@@ -66,5 +66,8 @@ Doc de aprendizaje: `docs/TEORIA.md` (se amplía en cada paso).
 ## Blockers
 - (Ninguno)
 
-## Phase Map
-1. Cimientos · 2. Autenticación+cuentas · 3. Inventario · 4. Foto · 5. Vacunación · 6. Venta · 7. Pulido UI · 8. Deploy
+## Phase Map (orden de ejecución MVP — reorden 2026-07-03)
+**MVP:** 1. Cimientos ✓ · 2. Autenticación+cuentas ← · 3. Inventario (arranca "corto") · 7. Pulido estético (logo) · 8. Deploy
+**v2 (después):** 4. Foto · 5. Vacunación · 6. Venta
+
+- Nerio aprueba cada página del frontend antes de darla por hecha; estética basada en el logo (ver memoria alcance-mvp, frontend-aprobacion).

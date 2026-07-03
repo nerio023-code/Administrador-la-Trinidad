@@ -7,6 +7,8 @@ Cobertura: los 17 requisitos de v1 están mapeados a una fase.
 
 > Principios aplicados (manuales de Nerio): seguridad desde el día 0 · escala para el problema real (≤10 usuarios) · construir por capas sobre el valor central (inventario).
 
+> **Reorden MVP (2026-07-03):** entregar primero algo usable y bonito en producción. Orden de ejecución: **Fase 2 (auth) → Fase 3 (inventario) → Fase 7 (pulido estético) → Fase 8 (deploy)**. Luego, como v2: **Fase 4 (foto) → Fase 5 (vacunación) → Fase 6 (venta)**. El inventario inicial arranca "corto" (subconjunto de funciones que Nerio traerá) y se amplía. Nerio aprueba cada página del frontend antes de darla por hecha; estética basada en el logo.
+
 ---
 
 ## Fase 1 — Cimientos
