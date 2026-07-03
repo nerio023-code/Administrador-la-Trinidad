@@ -1,11 +1,18 @@
 from fastapi import FastAPI
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.core.config import settings
+from app.core.ratelimit import limiter
 from app.core.security import register_security_headers
 from app.routers import auth, paginas
 
 app = FastAPI(title=settings.app_name, debug=settings.debug)
+
+# Rate limiting: registra el limitador y el manejador del error 429
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     SessionMiddleware,
@@ -16,7 +23,6 @@ app.add_middleware(
 
 register_security_headers(app)
 
-# Rutas
 app.include_router(auth.router)
 app.include_router(paginas.router)
 

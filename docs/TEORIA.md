@@ -328,6 +328,18 @@ pythonpath = ["."]
 - Se protege una ruta poniéndola como parámetro: `usuario: Usuario = Depends(usuario_actual)`.
 - `session.get(Modelo, id)` busca un registro por su clave primaria.
 
+### CSRF manual (patrón synchronizer token)
+1. Se genera un token aleatorio (`secrets.token_urlsafe`) y se guarda en la sesión.
+2. Se incluye como campo oculto en cada formulario: `<input type="hidden" name="csrf_token" value="{{ csrf_token }}">`.
+3. En cada POST se compara el token enviado con el de la sesión; si no coincide → `403`.
+- Comparar con **`secrets.compare_digest`** (tiempo constante), no con `==`, para evitar *timing attacks*.
+
+### Rate limiting (slowapi)
+Limita cuántas peticiones puede hacer una IP en un tiempo. Frena la fuerza bruta en el login.
+- `Limiter(key_func=get_remote_address)` cuenta por IP.
+- Se registra en la app: `app.state.limiter = limiter` + `add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)`.
+- Se aplica a una ruta con el decorador `@limiter.limit("5/minute")` (debajo de `@router.post`). Al pasarse → `429 Too Many Requests`.
+
 ### Alta de cuentas por el admin
 Crear cuentas nuevas solo lo hace el admin (Nerio, flag `es_admin`). Sin registro público → menos superficie de ataque, sin verificación por email ni bots. Para ≤10 usuarios conocidos es más simple y seguro.
 

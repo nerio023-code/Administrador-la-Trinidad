@@ -9,6 +9,7 @@
 </p>
 
 <form method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <button type="submit">Cerrar sesion</button>
 </form>
 {% endblock %}

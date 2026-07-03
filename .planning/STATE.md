@@ -3,7 +3,7 @@
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
 **Current Phase:** 1 — Cimientos (COMPLETA) → siguiente: Fase 2
-**Next Action:** Fase 2 — Autenticación y cuentas (login, sesiones, CSRF, rate limiting, alta de usuarios)
+**Next Action:** Fase 2, Paso 9 — alta de cuentas por el admin (USR-02)
 **Last Updated:** 2026-06-26
 
 ## Current Position
@@ -31,10 +31,20 @@
 4. [x] Sesiones — SessionMiddleware (cookie firmada), itsdangerous
 5. [x] Login (página + lógica) — AUTH-01, AUTH-02 ✓ (login funciona en /login)
 6. [x] Guard login_required — dependencia usuario_actual, pagina / protegida
-7. [ ] Logout — AUTH-03 ← AQUÍ
-8. [ ] CSRF + rate limiting
-9. [ ] Alta de cuentas (admin) — USR-02
+7. [x] Logout — AUTH-03 ✓ (boton cerrar sesion, session.clear)
+8. [x] CSRF (manual, synchronizer token) + rate limiting (slowapi 5/min en login) — probado (403x5, 429)
+9. [ ] Alta de cuentas (admin) — USR-02 ← AQUÍ
 10. [ ] Tests de autenticación
+
+## Resumen para retomar (post-compactación)
+- **Modo de trabajo:** SIN subagentes, mentor paso a paso, Nerio escribe backend / Claude frontend+docs. Cada concepto se explica y se anota en `docs/TEORIA.md`.
+- **Correr la app:** `uv run uvicorn app.main:app --reload --port 8001` (puerto 8000 lo ocupa el Django de Nerio, Pentagon Strength). Login en http://127.0.0.1:8001/login
+- **Admin actual:** usuario `nerioluis11` (id=1). Contraseña la sabe solo Nerio.
+- **Crear admin:** `uv run python -m app.scripts.crear_admin` · **Resetear clave:** `uv run python -m app.scripts.resetear_password`
+- **Tests:** `uv run pytest -v` (hay un warning inofensivo de httpx/testclient).
+- **Ya construido en auth:** modelo Usuario + migración; passwords Argon2 (`app/core/passwords.py`); sesiones (SessionMiddleware); login/logout (`app/routers/auth.py` + templates login.html/inicio.html); guard `usuario_actual` (`app/core/dependencies.py`) + página `/` protegida (`app/routers/paginas.py`); CSRF (`app/core/csrf.py`); rate limiting (`app/core/ratelimit.py`).
+- **Paso 9 (siguiente):** página/endpoint solo-admin para crear cuentas de usuarios nuevos (verificar `usuario.es_admin`), con su plantilla + CSRF. Luego Paso 10: tests de auth.
+- **Pendiente futuro:** aplicar la paleta de marca (verde/dorado/crema, ver memoria brand-paleta) en Fase 7; integrar el logo como estático.
 
 Doc de aprendizaje: `docs/TEORIA.md` (se amplía en cada paso).
 
