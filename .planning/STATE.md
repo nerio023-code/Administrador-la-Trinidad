@@ -3,8 +3,8 @@
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
 **Current Phase:** 1 — Cimientos (COMPLETA) → siguiente: Fase 2
-**Next Action:** Fase 2, Paso 9 — alta de cuentas por el admin (USR-02)
-**Last Updated:** 2026-06-26
+**Next Action:** Fase 2, Paso 10 — tests de autenticación (cierra Fase 2)
+**Last Updated:** 2026-07-03
 
 ## Current Position
 - Planificación completa: PROJECT.md, REQUIREMENTS.md (17 reqs), ROADMAP.md (8 fases), config.json.
@@ -33,8 +33,10 @@
 6. [x] Guard login_required — dependencia usuario_actual, pagina / protegida
 7. [x] Logout — AUTH-03 ✓ (boton cerrar sesion, session.clear)
 8. [x] CSRF (manual, synchronizer token) + rate limiting (slowapi 5/min en login) — probado (403x5, 429)
-9. [ ] Alta de cuentas (admin) — USR-02 ← AQUÍ
-10. [ ] Tests de autenticación
+9. [x] Alta de cuentas (admin) — USR-02 — guard `admin_actual`, servicio `crear_usuario`, router `admin.py`, página con marca (probado: crea + valida duplicado/clave)
+10. [ ] Tests de autenticación ← AQUÍ
+
+**+ Identidad visual aplicada (adelanto de Fase 7):** logo optimizado (`app/static/img/logo-web.png`), fuentes locales (Fraunces+Mulish), `app/static/css/style.css` (estilo "Hacienda"), estáticos montados en main.py. Login e inicio ya con marca. Nerio aprueba cada página.
 
 ## Resumen para retomar (post-compactación)
 - **Modo de trabajo:** SIN subagentes, mentor paso a paso, Nerio escribe backend / Claude frontend+docs. Cada concepto se explica y se anota en `docs/TEORIA.md`.
