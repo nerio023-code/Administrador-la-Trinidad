@@ -2,9 +2,9 @@
 
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 1 — Cimientos (COMPLETA) → siguiente: Fase 2
-**Next Action:** Fase 2, Paso 10 — tests de autenticación (cierra Fase 2)
-**Last Updated:** 2026-07-03
+**Current Phase:** 2 — Autenticación (COMPLETA) → siguiente: Fase 3 (Inventario)
+**Next Action:** Fase 3 — Inventario de reses (arranca "corto"): modelo Res + CRUD + aislamiento por dueño
+**Last Updated:** 2026-07-04
 
 ## Current Position
 - Planificación completa: PROJECT.md, REQUIREMENTS.md (17 reqs), ROADMAP.md (8 fases), config.json.
@@ -34,7 +34,9 @@
 7. [x] Logout — AUTH-03 ✓ (boton cerrar sesion, session.clear)
 8. [x] CSRF (manual, synchronizer token) + rate limiting (slowapi 5/min en login) — probado (403x5, 429)
 9. [x] Alta de cuentas (admin) — USR-02 — guard `admin_actual`, servicio `crear_usuario`, router `admin.py`, página con marca (probado: crea + valida duplicado/clave)
-10. [ ] Tests de autenticación ← AQUÍ
+10. [x] Tests de autenticación — conftest.py (BD de prueba aislada, fixtures) + test_auth.py (login ok/mal, guard, CSRF, autorización admin) — 10 tests verdes
+
+✅ FASE 2 COMPLETA — autenticación terminada y probada.
 
 **+ Identidad visual aplicada (adelanto de Fase 7):** logo optimizado (`app/static/img/logo-web.png`), fuentes locales (Fraunces+Mulish), `app/static/css/style.css` (estilo "Hacienda"), estáticos montados en main.py. Login e inicio ya con marca. Nerio aprueba cada página.
 

@@ -14,6 +14,7 @@ Cada vez que se explica algo nuevo, se añade aquí. Base para un documento de e
 6. [Seguridad](#6-seguridad)
 7. [Modelado de datos](#7-modelado-de-datos)
 8. [Frontend y diseño](#8-frontend-y-diseño)
+9. [Python más allá de lo básico](#9-python-más-allá-de-lo-básico)
 
 ---
 
@@ -468,6 +469,43 @@ Nuestra cabecera de seguridad **CSP** (`default-src 'self'`) dice: *"solo carga 
 2. Elegir **tipografías** con carácter pero legibles (aquí: Fraunces para títulos, Mulish para el cuerpo).
 3. Comprometerse con una **dirección estética** clara (la nuestra: "Hacienda" — verde bosque, dorado sello, crema papel).
 4. Optimizar imágenes para web (el logo pasó de 3.8 MB a 223 KB recortando el margen y redimensionando).
+
+---
+
+## 9. Python más allá de lo básico
+
+### Decoradores (el `@`)
+Un **decorador** es una función que **envuelve a otra función para darle un poder extra**, sin modificarla por dentro. Se escribe con `@` justo encima de la función.
+
+Clave: en Python **una función es un objeto** (se puede guardar en variables y pasar a otras funciones). El decorador aprovecha eso.
+
+Estas dos formas son idénticas:
+```python
+@pytest.fixture
+def client():
+    return TestClient(app)
+
+# equivale a:
+def client():
+    return TestClient(app)
+client = pytest.fixture(client)   # el @ es "azúcar sintáctico" de esto
+```
+
+El `@` toma tu función, se la pasa a otra herramienta y se queda con el resultado. Ejemplos que usamos en el proyecto:
+- `@app.get("/health")` → FastAPI: "cuando pidan GET /health, llama a esta función".
+- `@router.post("/login")` → "cuando hagan POST /login, usa esta función".
+- `@limiter.limit("5/minute")` → "limita esta función a 5 llamadas por minuto".
+- `@pytest.fixture(autouse=True)` → pytest: "esta función es un ayudante (fixture); aplícalo a todos los tests".
+
+**Analogía:** tu función es el regalo; el decorador es el papel de envolver — el contenido es el mismo, pero viene con una presentación/poder extra.
+
+### Fixtures (pytest)
+Un **fixture** es una función que **prepara algo que los tests necesitan** (una base de datos limpia, un cliente HTTP, un usuario de prueba). pytest los inyecta automáticamente al test que los pida (poniendo su nombre como parámetro).
+- `autouse=True` → se aplica a todos los tests sin pedirlo.
+- El `yield` dentro de un fixture separa el **antes** (preparar) del **después** (limpiar): lo de arriba del `yield` corre antes del test, lo de abajo después.
+
+### Base de datos de prueba (aislamiento)
+Los tests **nunca** deben tocar la base de datos real. Se usa una BD aparte (`test.db`) que se crea vacía antes de cada test (`SQLModel.metadata.create_all`) y se borra después (`drop_all`). Se logra plantando `os.environ["DATABASE_URL"]` **antes** de importar la app (las variables de entorno mandan sobre el `.env`), porque el `engine` se crea al importar.
 
 ---
 
