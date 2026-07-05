@@ -7,7 +7,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.core.config import settings
 from app.core.ratelimit import limiter
 from app.core.security import register_security_headers
-from app.routers import admin, auth, paginas
+from app.routers import admin, auth, paginas, reses
 
 
 app = FastAPI(title=settings.app_name, debug=settings.debug)
@@ -30,6 +30,7 @@ register_security_headers(app)
 
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(reses.router)
 app.include_router(paginas.router)
 
 

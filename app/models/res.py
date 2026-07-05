@@ -24,6 +24,9 @@ class Res(SQLModel, table=True):
     # Estado de vida
     estado: str = Field(default="activa", max_length=20)         # activa / vendida / muerta
 
+    # Estado productivo (solo aplica a vacas): En produccion / Escotera
+    estado_productivo: str | None = Field(default=None, max_length=20)
+
     # Notas libres (preñez, "a media con Nicho", etc.)
     notas: str | None = Field(default=None, max_length=500)
 
