@@ -10,12 +10,47 @@ from app.core.dependencies import usuario_actual
 from app.core.templates import templates
 from app.models.usuario import Usuario
 from app.services.categorias import TODAS as CATEGORIAS
-from app.services.categorias import categoria_por_edad
-from app.services.reses import crear_res, numero_ya_usado
+from app.services.categorias import categoria_mostrada, categoria_por_edad, edad_legible
+from app.services.reses import crear_res, listar_reses, numero_ya_usado
 
 router = APIRouter(prefix="/reses")
 
 SEXOS = ["M", "H"]
+
+
+@router.get("")
+def listar(
+    request: Request,
+    usuario: Usuario = Depends(usuario_actual),
+    q: str = "",
+    sexo: str = "",
+    categoria: str = "",
+    estado: str = "activa",
+):
+    """Lista las reses del usuario, con búsqueda y filtros."""
+    with Session(engine) as session:
+        reses = listar_reses(session, usuario.id, texto=q.strip(), sexo=sexo, estado=estado)
+
+    vista = []
+    for r in reses:
+        cat = categoria_mostrada(r)
+        if categoria and cat != categoria:  # filtro de categoría (calculada)
+            continue
+        vista.append({
+            "id": r.id, "nombre": r.nombre, "numero": r.numero,
+            "categoria": cat, "edad": edad_legible(r.fecha_nacimiento),
+            "sexo": r.sexo, "estado": r.estado,
+        })
+
+    return templates.TemplateResponse(
+        request,
+        "reses_lista.html",
+        {
+            "usuario": usuario, "reses": vista, "total": len(vista),
+            "q": q, "sexo": sexo, "categoria": categoria, "estado": estado,
+            "sexos": SEXOS, "categorias": CATEGORIAS,
+        },
+    )
 
 
 def _parse_fecha(valor: str) -> date | None:

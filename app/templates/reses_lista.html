@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Reses — La Trinidad{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <a href="/" class="brand"><span class="mark">🐂</span> La Trinidad</a>
+    <nav class="nav">
+        <a href="/">Inicio</a>
+        <a href="/reses" class="activo">Reses</a>
+    </nav>
+    <span class="user">{{ usuario.nombre }}</span>
+</header>
+{% endblock %}
+
+{% block main_class %}amplio{% endblock %}
+
+{% block content %}
+<div class="lista-top">
+    <h1>Reses</h1>
+    <a href="/reses/nueva" class="btn">+ Registrar</a>
+</div>
+
+<form method="get" action="/reses">
+    <input class="buscador" type="search" name="q" value="{{ q }}"
+           placeholder="🔎 Buscar por nombre o número...">
+    <div class="filtros">
+        <select name="categoria" data-autosubmit>
+            <option value="">Categoría: todas</option>
+            {% for c in categorias %}
+            <option value="{{ c }}" {% if categoria == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <select name="sexo" data-autosubmit>
+            <option value="">Sexo: todos</option>
+            <option value="H" {% if sexo == 'H' %}selected{% endif %}>Hembra</option>
+            <option value="M" {% if sexo == 'M' %}selected{% endif %}>Macho</option>
+        </select>
+        <select name="estado" data-autosubmit>
+            <option value="activa" {% if estado == 'activa' %}selected{% endif %}>Activas</option>
+            <option value="vendida" {% if estado == 'vendida' %}selected{% endif %}>Vendidas</option>
+            <option value="muerta" {% if estado == 'muerta' %}selected{% endif %}>Muertas</option>
+        </select>
+    </div>
+</form>
+
+<p class="conteo">{{ total }} res{{ 'es' if total != 1 else '' }}</p>
+
+{% for r in reses %}
+<a href="/reses/{{ r.id }}" class="res-card">
+    <div class="linea1">
+        <span>{{ r.nombre }}</span>
+        {% if r.numero %}<span class="num">Nº {{ r.numero }}</span>{% endif %}
+    </div>
+    <div class="linea2">
+        {{ r.categoria or 'sin categoría' }}{% if r.edad %} · {{ r.edad }}{% endif %}{% if r.sexo %} · {{ '♀' if r.sexo == 'H' else '♂' }}{% endif %}
+        · <span class="badge {{ r.estado }}">{{ r.estado }}</span>
+    </div>
+</a>
+{% else %}
+<p class="vacio-lista">
+    No hay reses que mostrar.<br>
+    <a href="/reses/nueva">Registra la primera →</a>
+</p>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/lista.js"></script>
+{% endblock %}

@@ -8,6 +8,10 @@
         <span class="mark">🐂</span>
         La Trinidad
     </a>
+    <nav class="nav">
+        <a href="/" class="activo">Inicio</a>
+        <a href="/reses">Reses</a>
+    </nav>
     <span class="user">{{ usuario.nombre }}</span>
 </header>
 {% endblock %}
@@ -18,10 +22,11 @@
     <hr class="filete">
     <p class="text-center subtitulo">
         Sesión iniciada como <strong>{{ usuario.usuario }}</strong>{% if usuario.es_admin %}
-        · <span style="color: var(--dorado)">administrador</span>{% endif %}
+        · <span class="txt-dorado">administrador</span>{% endif %}
     </p>
 
     <a href="/reses/nueva" class="btn mt">🐄 Registrar res</a>
+    <a href="/reses" class="btn secundario mt">📋 Ver todas las reses</a>
 
     {% if usuario.es_admin %}
     <a href="/admin/usuarios/nuevo" class="btn mt">Crear cuenta</a>

@@ -28,6 +28,20 @@ def edad_en_meses(fecha_nacimiento: date, hoy: date | None = None) -> int:
     return max(meses, 0)
 
 
+def edad_legible(fecha_nacimiento: date | None, hoy: date | None = None) -> str | None:
+    """Edad en texto amigable: '4 años, 3 meses', '5 meses', etc."""
+    if not fecha_nacimiento:
+        return None
+    meses = edad_en_meses(fecha_nacimiento, hoy)
+    anios, resto = divmod(meses, 12)
+    partes = []
+    if anios:
+        partes.append(f"{anios} año{'s' if anios > 1 else ''}")
+    if resto:
+        partes.append(f"{resto} mes{'es' if resto > 1 else ''}")
+    return ", ".join(partes) if partes else "recién nacida"
+
+
 def categoria_por_edad(
     sexo: str | None, fecha_nacimiento: date | None, hoy: date | None = None
 ) -> str | None:

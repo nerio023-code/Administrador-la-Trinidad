@@ -3,6 +3,28 @@ from sqlmodel import Session, select
 from app.models.res import Res
 
 
+def listar_reses(
+    session: Session,
+    usuario_id: int,
+    *,
+    texto: str = "",
+    sexo: str = "",
+    estado: str = "activa",
+):
+    """Devuelve las reses del usuario (aislamiento por dueño), con filtros.
+    El filtro de categoría se aplica aparte porque la categoría se calcula al vuelo."""
+    consulta = select(Res).where(Res.usuario_id == usuario_id)
+    if estado:
+        consulta = consulta.where(Res.estado == estado)
+    if sexo:
+        consulta = consulta.where(Res.sexo == sexo)
+    if texto:
+        patron = f"%{texto}%"
+        consulta = consulta.where(Res.nombre.ilike(patron) | Res.numero.ilike(patron))
+    consulta = consulta.order_by(Res.nombre)
+    return session.exec(consulta).all()
+
+
 def numero_ya_usado(session: Session, usuario_id: int, numero: str | None) -> bool:
     """True si este usuario YA tiene otra res con ese numero. Sirve para avisar."""
     if not numero:
