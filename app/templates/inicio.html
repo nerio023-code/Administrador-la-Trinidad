@@ -21,9 +21,7 @@
         · <span style="color: var(--dorado)">administrador</span>{% endif %}
     </p>
 
-    <p class="text-center" style="color: var(--tinta-suave)">
-        Aquí vivirá tu inventario de reses. Lo construimos en el siguiente paso. 🐄
-    </p>
+    <a href="/reses/nueva" class="btn mt">🐄 Registrar res</a>
 
     {% if usuario.es_admin %}
     <a href="/admin/usuarios/nuevo" class="btn mt">Crear cuenta</a>

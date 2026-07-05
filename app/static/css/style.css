@@ -216,7 +216,9 @@ main.centrado {
     letter-spacing: .01em;
 }
 
-.field input {
+.field input,
+.field select,
+.field textarea {
     width: 100%;
     font-family: inherit;
     font-size: 1.05rem;
@@ -228,13 +230,21 @@ main.centrado {
     transition: border-color .15s, box-shadow .15s;
 }
 
-.field input:focus {
+.field textarea {
+    resize: vertical;
+    min-height: 3.2rem;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
     outline: none;
     border-color: var(--verde-claro);
     box-shadow: 0 0 0 3px rgba(50, 86, 54, .15);
 }
 
-.field input::placeholder {
+.field input::placeholder,
+.field textarea::placeholder {
     color: #a8a294;
 }
 
@@ -297,6 +307,12 @@ main.centrado {
     color: var(--verde);
     background: #e6efe4;
     border: 1px solid rgba(50, 86, 54, .3);
+}
+
+.alert.warn {
+    color: #7a5b12;
+    background: #f7efd6;
+    border: 1px solid rgba(189, 154, 82, .55);
 }
 
 /* Casilla de verificación (checkbox) */
