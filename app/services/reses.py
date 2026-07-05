@@ -25,6 +25,27 @@ def listar_reses(
     return session.exec(consulta).all()
 
 
+def obtener_res(session: Session, res_id: int, usuario_id: int) -> Res | None:
+    """Devuelve la res SOLO si existe y es del usuario (aislamiento / anti-IDOR)."""
+    res = session.get(Res, res_id)
+    if res is None or res.usuario_id != usuario_id:
+        return None
+    return res
+
+
+def hijos_de(session: Session, res_id: int, usuario_id: int):
+    """Reses del usuario que tienen a esta res como madre o padre."""
+    consulta = (
+        select(Res)
+        .where(
+            Res.usuario_id == usuario_id,
+            (Res.madre_id == res_id) | (Res.padre_id == res_id),
+        )
+        .order_by(Res.nombre)
+    )
+    return session.exec(consulta).all()
+
+
 def numero_ya_usado(session: Session, usuario_id: int, numero: str | None) -> bool:
     """True si este usuario YA tiene otra res con ese numero. Sirve para avisar."""
     if not numero:

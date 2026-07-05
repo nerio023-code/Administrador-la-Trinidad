@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from sqlmodel import Session
 
@@ -11,7 +11,13 @@ from app.core.templates import templates
 from app.models.usuario import Usuario
 from app.services.categorias import TODAS as CATEGORIAS
 from app.services.categorias import categoria_mostrada, categoria_por_edad, edad_legible
-from app.services.reses import crear_res, listar_reses, numero_ya_usado
+from app.services.reses import (
+    crear_res,
+    hijos_de,
+    listar_reses,
+    numero_ya_usado,
+    obtener_res,
+)
 
 router = APIRouter(prefix="/reses")
 
@@ -151,5 +157,37 @@ def procesar_form_nueva(
             "sexos": SEXOS,
             "categorias": CATEGORIAS,
             "ok": f"Res '{res.nombre}' registrada.",
+        },
+    )
+
+
+@router.get("/{res_id}")
+def detalle(request: Request, res_id: int, usuario: Usuario = Depends(usuario_actual)):
+    """Detalle de una res, con su genealogía (aislamiento / anti-IDOR)."""
+    with Session(engine) as session:
+        res = obtener_res(session, res_id, usuario.id)
+        if res is None:
+            # No existe o no es tuya: 404 (no revelamos de quién es)
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Res no encontrada")
+
+        madre = obtener_res(session, res.madre_id, usuario.id) if res.madre_id else None
+        padre = obtener_res(session, res.padre_id, usuario.id) if res.padre_id else None
+        hijos = hijos_de(session, res.id, usuario.id)
+        hijos_vista = [
+            {"id": h.id, "nombre": h.nombre, "categoria": categoria_mostrada(h), "sexo": h.sexo}
+            for h in hijos
+        ]
+
+    return templates.TemplateResponse(
+        request,
+        "reses_detalle.html",
+        {
+            "usuario": usuario,
+            "res": res,
+            "categoria": categoria_mostrada(res),
+            "edad": edad_legible(res.fecha_nacimiento),
+            "madre": madre,
+            "padre": padre,
+            "hijos": hijos_vista,
         },
     )

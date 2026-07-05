@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}{{ res.nombre }} — La Trinidad{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <a href="/" class="brand"><span class="mark">🐂</span> La Trinidad</a>
+    <nav class="nav">
+        <a href="/">Inicio</a>
+        <a href="/reses">Reses</a>
+    </nav>
+    <span class="user">{{ usuario.nombre }}</span>
+</header>
+{% endblock %}
+
+{% block main_class %}amplio{% endblock %}
+
+{% block content %}
+<a href="/reses" class="atras">← Volver a Reses</a>
+
+<div class="res-perfil">
+    <div class="avatar">🐄</div>
+    <div>
+        <h1>{{ res.nombre }}</h1>
+        {% if res.numero %}<div class="num">Nº {{ res.numero }}</div>{% endif %}
+    </div>
+</div>
+
+<div class="chips">
+    {% if categoria %}<span class="chip">{{ categoria }}</span>{% endif %}
+    {% if res.sexo %}<span class="chip">{{ '♀ Hembra' if res.sexo == 'H' else '♂ Macho' }}</span>{% endif %}
+    {% if edad %}<span class="chip">{{ edad }}</span>{% endif %}
+    {% if res.estado_productivo %}<span class="chip dorado">{{ res.estado_productivo }}</span>{% endif %}
+    <span class="badge {{ res.estado }}">{{ res.estado }}</span>
+</div>
+
+<div class="panel">
+    {% if res.fecha_nacimiento %}
+    <div class="dato"><span class="k">Fecha de nacimiento</span><span class="v">{{ res.fecha_nacimiento.strftime('%d/%m/%Y') }}</span></div>
+    {% endif %}
+    {% if edad %}
+    <div class="dato"><span class="k">Edad</span><span class="v">{{ edad }}</span></div>
+    {% endif %}
+    {% if res.estado_productivo %}
+    <div class="dato"><span class="k">Estado productivo</span><span class="v">{{ res.estado_productivo }}</span></div>
+    {% endif %}
+    {% if res.notas %}
+    <div class="dato"><span class="k">Notas</span><span class="v">{{ res.notas }}</span></div>
+    {% endif %}
+    {% if not res.fecha_nacimiento and not res.notas and not res.estado_productivo %}
+    <p class="text-center txt-suave">Sin datos adicionales todavía.</p>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <h2>🧬 Genealogía</h2>
+
+    <div class="gen-linea">
+        <span class="rol">👩 Madre</span>
+        {% if madre %}
+        <a href="/reses/{{ madre.id }}">{{ madre.nombre }} →</a>
+        {% elif res.madre_nombre %}
+        <span>{{ res.madre_nombre }} <em class="txt-suave">(no registrada)</em></span>
+        {% else %}
+        <span class="txt-suave">— sin registrar —</span>
+        {% endif %}
+    </div>
+
+    <div class="gen-linea">
+        <span class="rol">👨 Padre</span>
+        {% if padre %}
+        <a href="/reses/{{ padre.id }}">{{ padre.nombre }} →</a>
+        {% elif res.padre_nombre %}
+        <span>{{ res.padre_nombre }} <em class="txt-suave">(no registrado)</em></span>
+        {% else %}
+        <span class="txt-suave">— sin registrar —</span>
+        {% endif %}
+    </div>
+
+    <div class="gen-linea gen-linea-hijos">
+        <span class="rol">👶 Hijos</span>
+        {% if hijos %}
+        <div class="gen-hijos">
+            {% for h in hijos %}
+            <a href="/reses/{{ h.id }}" class="pill-link">{{ h.nombre }}</a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <span class="txt-suave">ninguno registrado</span>
+        {% endif %}
+    </div>
+
+    <a href="/reses/{{ res.id }}/arbol" class="btn secundario mt">🌳 Ver árbol genealógico</a>
+</div>
+
+<div class="acciones">
+    <a href="/reses/{{ res.id }}/editar" class="btn">✏️ Editar</a>
+</div>
+{% endblock %}
