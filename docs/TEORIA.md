@@ -15,6 +15,7 @@ Cada vez que se explica algo nuevo, se añade aquí. Base para un documento de e
 7. [Modelado de datos](#7-modelado-de-datos)
 8. [Frontend y diseño](#8-frontend-y-diseño)
 9. [Python más allá de lo básico](#9-python-más-allá-de-lo-básico)
+10. [Relaciones, evolución del esquema y datos calculados](#10-relaciones-evolución-del-esquema-y-datos-calculados)
 
 ---
 
@@ -506,6 +507,48 @@ Un **fixture** es una función que **prepara algo que los tests necesitan** (una
 
 ### Base de datos de prueba (aislamiento)
 Los tests **nunca** deben tocar la base de datos real. Se usa una BD aparte (`test.db`) que se crea vacía antes de cada test (`SQLModel.metadata.create_all`) y se borra después (`drop_all`). Se logra plantando `os.environ["DATABASE_URL"]` **antes** de importar la app (las variables de entorno mandan sobre el `.env`), porque el `engine` se crea al importar.
+
+---
+
+## 10. Relaciones, evolución del esquema y datos calculados
+
+Conceptos aprendidos construyendo el inventario de reses (Fase 3).
+
+### Llave foránea (foreign key)
+Una columna que **apunta al `id` de otra fila** (de la misma u otra tabla). Es cómo se conectan las tablas. Ej.: `usuario_id` en `res` apunta a `usuario.id` → cada res "pertenece" a un usuario.
+```python
+usuario_id: int = Field(foreign_key="usuario.id", index=True)
+```
+El `index=True` acelera las búsquedas por esa columna ("dame las reses del usuario 3").
+
+### Auto-referencia (self-reference)
+Una tabla puede tener una llave foránea **hacia sí misma**. Así modelamos la **genealogía**: `madre_id` y `padre_id` de una res apuntan a `res.id` (otra res).
+```python
+madre_id: int | None = Field(default=None, foreign_key="res.id")
+```
+Sirve para árboles: linaje del ganado, organigramas, categorías con subcategorías. La relación inversa (los "hijos") sale gratis: buscar las reses cuyo `madre_id`/`padre_id` apunta a esta.
+
+### Campos opcionales (nullable)
+`x: int | None = Field(default=None)` → el campo **puede quedar vacío** (NULL en la BD). Lo usamos para que una res se pueda guardar "solo con el nombre" y completar el resto después. En SQL, la columna es `nullable=True`.
+
+### Evolución del esquema (migraciones sobre tablas que ya existen)
+Cuando una tabla **ya tiene datos** y quieres **agregar un campo**, no borras nada: creas **otra migración** que solo añade la columna.
+```bash
+uv run alembic revision --autogenerate -m "agrega estado_productivo a res"
+uv run alembic upgrade head
+```
+Alembic compara tu modelo con la BD, detecta la diferencia (`Detected added column`) y genera el paso. Cada migración es un escalón; la BD sube de escalón en escalón **sin perder** lo que ya tenía. Para esto sirve tener migraciones desde el día 1.
+
+### Datos calculados vs guardados (una sola fuente de verdad)
+La **categoría** (Becerro, Maute, Novillo, Toro...) depende de la **edad** y el **sexo**. En vez de *guardarla* y tener que actualizarla, la **calculamos al vuelo** desde la fecha de nacimiento cada vez que se muestra (`categoria_por_edad`). Ventaja: **se actualiza sola** con el tiempo, sin tareas programadas — un becerro "se vuelve" maute a los 9 meses por sí solo.
+- Regla general: si un dato **se deduce** de otros, **calcúlalo**, no lo dupliques. Un solo lugar que manda = **una sola fuente de verdad** (menos errores, nada que se desincronice).
+- Excepción: dejamos un override manual (columna `categoria`) para casos especiales o cuando falta la fecha.
+
+### No confiar solo en lo visual (validar en el servidor)
+El campo "estado productivo" se muestra/oculta con JavaScript según el sexo, pero **el backend decide de verdad** si se guarda (solo para hembras Novilla/Vaca). Regla de seguridad: el navegador (HTML/JS) se puede manipular; **la regla que importa va siempre en el servidor**.
+
+### JavaScript ligero y la CSP
+Para el dinamismo (mostrar/ocultar un campo) usamos un poco de JavaScript: escuchar un evento (`addEventListener`) y cambiar el estilo de un elemento. Pero nuestra **CSP** (`default-src 'self'`) **bloquea el JS escrito dentro del HTML** (inline). Solución: poner el script en un **archivo aparte** servido desde `/static/js/` (igual que las fuentes). Más seguro y ordenado.
 
 ---
 

@@ -2,9 +2,9 @@
 
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 2 — Autenticación (COMPLETA) → siguiente: Fase 3 (Inventario)
-**Next Action:** Fase 3 — Inventario de reses (arranca "corto"): modelo Res + CRUD + aislamiento por dueño
-**Last Updated:** 2026-07-04
+**Current Phase:** 3 — Inventario (EN CURSO ~65%)
+**Next Action:** Fase 3, Paso 5 — EDITAR una res (asignar madre/padre). ⚠️ Nerio escribe el backend él mismo ("lo hago yo"); Claude guía + frontend.
+**Last Updated:** 2026-07-05
 
 ## Current Position
 - Planificación completa: PROJECT.md, REQUIREMENTS.md (17 reqs), ROADMAP.md (8 fases), config.json.
@@ -39,6 +39,23 @@
 ✅ FASE 2 COMPLETA — autenticación terminada y probada.
 
 **+ Identidad visual aplicada (adelanto de Fase 7):** logo optimizado (`app/static/img/logo-web.png`), fuentes locales (Fraunces+Mulish), `app/static/css/style.css` (estilo "Hacienda"), estáticos montados en main.py. Login e inicio ya con marca. Nerio aprueba cada página.
+
+## Progreso Fase 3 — Inventario de reses (EN CURSO)
+1. [x] Modelo `Res` + migración (genealogía madre/padre, 15 cols, rev fa0153be52fb) + `estado_productivo` (rev 33fa2e5fa2a6)
+2. [x] Registrar reses — servicio `reses.py` (crear_res, numero_ya_usado), router `reses.py` (GET/POST /reses/nueva), plantilla `res_form.html` + `res_form.js`. Botón en inicio.
+   - [x] Categoría automática por edad+sexo (`app/services/categorias.py`); override manual; estado productivo para hembras Novilla/Vaca. Ver memoria [[res-diseno]].
+3. [x] Lista de reses — `GET /reses` con búsqueda + filtros (categoría/sexo/estado), `reses_lista.html` + `lista.js`, servicio `listar_reses`. Categoría/edad calculadas al vuelo. Botón y nav en inicio.
+4. [x] Detalle de una res — `GET /reses/{id}` con genealogía (madre/padre links o texto, hijos) + **anti-IDOR** (`obtener_res` verifica dueño → 404), `reses_detalle.html`, servicios `obtener_res`/`hijos_de`. Verificado 200 OK.
+5. [ ] Editar res (incl. asignar madre/padre) ← AQUÍ. ⚠️ **Nerio escribe el backend** ("lo hago yo").
+6. [ ] Árbol genealógico real (`/reses/{id}/arbol`) — abuelos+padres+hijos (mockup aprobado)
+7. [ ] Marcar vendida/muerta (soft delete)
+8. [ ] Dashboard real en inicio (contadores por categoría, tipo censo)
+9. [ ] Tests de reses (aislamiento por dueño, IDOR, categoría)
+
+**Diseño de todas las páginas aprobado:** ver `.planning/DISENO-PAGINAS.md` + mockups en `app/static/mockups/`.
+**Regla CSP:** nada de JS/CSS inline (ni `style=""` ni `onchange=""`) → todo en `.js`/`.css` externos.
+**Reglas de trabajo:** preguntar antes de cada tarea de backend (Nerio o Claude); Nerio aprueba cada página.
+**Carga del inventario real:** pendiente — Nerio consulta con su papá (seed de nombres vs papá ingresa por la app).
 
 ## Resumen para retomar (post-compactación)
 - **Modo de trabajo:** SIN subagentes, mentor paso a paso, Nerio escribe backend / Claude frontend+docs. Cada concepto se explica y se anota en `docs/TEORIA.md`.
