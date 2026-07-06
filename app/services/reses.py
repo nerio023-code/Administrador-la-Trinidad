@@ -1,5 +1,5 @@
+from datetime import datetime, timezone
 from sqlmodel import Session, select
-
 from app.models.res import Res
 
 
@@ -85,3 +85,73 @@ def crear_res(
     session.commit()
     session.refresh(res)
     return res
+
+
+def candidatos_padres(session: Session, usuario_id: int, *, excluir_id: int, sexo: str = ""):
+    """Reses del usuario que pueden elegirse como madre/padre.
+    Excluye la res que se está editando (no puede ser su propio padre/madre)."""
+    consulta = select(Res).where(
+        Res.usuario_id == usuario_id,
+        Res.id != excluir_id,
+    )
+    if sexo:
+        consulta = consulta.where(Res.sexo == sexo)
+    return session.exec(consulta.order_by(Res.nombre)).all()
+
+
+def actualizar_res(
+    session: Session,
+    res: Res,
+    *,
+    nombre: str,
+    numero: str | None = None,
+    sexo: str | None = None,
+    categoria: str | None = None,
+    fecha_nacimiento=None,
+    estado: str = "activa",
+    estado_productivo: str | None = None,
+    notas: str | None = None,
+    madre_id: int | None = None,
+    madre_nombre: str | None = None,
+    padre_id: int | None = None,
+    padre_nombre: str | None = None,
+) -> Res:
+    """Actualiza los campos de una res existente y guarda."""
+    res.nombre = nombre
+    res.numero = numero
+    res.sexo = sexo
+    res.categoria = categoria
+    res.fecha_nacimiento = fecha_nacimiento
+    res.estado = estado
+    res.estado_productivo = estado_productivo
+    res.notas = notas
+    res.madre_id = madre_id
+    res.madre_nombre = madre_nombre
+    res.padre_id = padre_id
+    res.padre_nombre = padre_nombre
+    res.updated_at = datetime.now(timezone.utc)
+    session.add(res)
+    session.commit()
+    session.refresh(res)
+    return res
+
+
+def resolver_ascendiente(session: Session, res: Res, rol: str, usuario_id: int) -> dict:
+    """Resuelve la madre o el padre de una res, para el árbol.
+    rol: 'madre' o 'padre'. Devuelve un dict {res, id, nombre}:
+      - registrado -> res + id + nombre (se puede enlazar)
+      - solo texto -> nombre (id/res en None)
+      - nada       -> todo None
+    """
+    if rol == "madre":
+        pid, pnombre = res.madre_id, res.madre_nombre
+    else:
+        pid, pnombre = res.padre_id, res.padre_nombre
+
+    if pid:
+        obj = obtener_res(session, pid, usuario_id)
+        if obj:
+            return {"res": obj, "id": obj.id, "nombre": obj.nombre}
+    if pnombre:
+        return {"res": None, "id": None, "nombre": pnombre}
+    return {"res": None, "id": None, "nombre": None}

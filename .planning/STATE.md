@@ -2,9 +2,9 @@
 
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 3 — Inventario (EN CURSO ~65%)
-**Next Action:** Fase 3, Paso 5 — EDITAR una res (asignar madre/padre). ⚠️ Nerio escribe el backend él mismo ("lo hago yo"); Claude guía + frontend.
-**Last Updated:** 2026-07-05
+**Current Phase:** 3 — Inventario (EN CURSO ~82%)
+**Next Action:** Fase 3, Paso 7 — Marcar vendida/muerta (soft delete). ⚠️ Preguntar a Nerio si el backend lo hace él o Claude.
+**Last Updated:** 2026-07-06
 
 ## Current Position
 - Planificación completa: PROJECT.md, REQUIREMENTS.md (17 reqs), ROADMAP.md (8 fases), config.json.
@@ -46,9 +46,9 @@
    - [x] Categoría automática por edad+sexo (`app/services/categorias.py`); override manual; estado productivo para hembras Novilla/Vaca. Ver memoria [[res-diseno]].
 3. [x] Lista de reses — `GET /reses` con búsqueda + filtros (categoría/sexo/estado), `reses_lista.html` + `lista.js`, servicio `listar_reses`. Categoría/edad calculadas al vuelo. Botón y nav en inicio.
 4. [x] Detalle de una res — `GET /reses/{id}` con genealogía (madre/padre links o texto, hijos) + **anti-IDOR** (`obtener_res` verifica dueño → 404), `reses_detalle.html`, servicios `obtener_res`/`hijos_de`. Verificado 200 OK.
-5. [ ] Editar res (incl. asignar madre/padre) ← AQUÍ. ⚠️ **Nerio escribe el backend** ("lo hago yo").
-6. [ ] Árbol genealógico real (`/reses/{id}/arbol`) — abuelos+padres+hijos (mockup aprobado)
-7. [ ] Marcar vendida/muerta (soft delete)
+5. [x] Editar res (incl. asignar madre/padre) — servicios `actualizar_res`/`candidatos_padres` (Nerio), rutas GET/POST `/reses/{id}/editar` (Nerio) con anti-IDOR + PRG (303), plantilla `res_editar.html` (Claude) con selectores madre/padre + reuso de `res_form.js`. Probado en móvil, OK.
+6. [x] Árbol genealógico real (`/reses/{id}/arbol`) — servicio `resolver_ascendiente` (Nerio, reusado 6x), ruta GET (Nerio, anti-IDOR), plantilla `res_arbol.html` (Claude, macro Jinja `nodo`). Abuelos+padres+foco+hijos. Probado OK.
+7. [ ] Marcar vendida/muerta (soft delete) ← AQUÍ
 8. [ ] Dashboard real en inicio (contadores por categoría, tipo censo)
 9. [ ] Tests de reses (aislamiento por dueño, IDOR, categoría)
 

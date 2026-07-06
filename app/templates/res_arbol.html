@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Árbol de {{ res.nombre }} — La Trinidad{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <a href="/" class="brand"><span class="mark">🐂</span> La Trinidad</a>
+    <nav class="nav">
+        <a href="/">Inicio</a>
+        <a href="/reses">Reses</a>
+    </nav>
+    <span class="user">{{ usuario.nombre }}</span>
+</header>
+{% endblock %}
+
+{% block main_class %}amplio{% endblock %}
+
+{# Macro: dibuja un nodo del árbol (madre/padre/abuelo).
+   persona = dict {res, id, nombre} o None. rol = etiqueta. noreg = "no registrada/o". #}
+{% macro nodo(persona, rol, noreg) %}
+{% if persona and persona.id %}
+<a href="/reses/{{ persona.id }}" class="nodo"><span class="n">{{ persona.nombre }}</span><span class="r">{{ rol }}</span></a>
+{% elif persona and persona.nombre %}
+<span class="nodo vacio"><span class="n">{{ persona.nombre }}</span><span class="r">{{ rol }} ({{ noreg }})</span></span>
+{% else %}
+<span class="nodo vacio"><span class="n">— sin registrar —</span><span class="r">{{ rol }}</span></span>
+{% endif %}
+{% endmacro %}
+
+{% block content %}
+<a href="/reses/{{ res.id }}" class="atras">← Volver a {{ res.nombre }}</a>
+<h1>🌳 Árbol genealógico</h1>
+<hr class="filete">
+
+<div class="arbol">
+    <div class="tier-label">Abuelos</div>
+    <div class="tier">
+        {{ nodo(abuela_materna, "abuela materna", "no registrada") }}
+        {{ nodo(abuelo_materno, "abuelo materno", "no registrado") }}
+        {{ nodo(abuela_paterna, "abuela paterna", "no registrada") }}
+        {{ nodo(abuelo_paterno, "abuelo paterno", "no registrado") }}
+    </div>
+
+    <div class="conector"></div>
+
+    <div class="tier-label">Padres</div>
+    <div class="tier">
+        {{ nodo(madre, "madre", "no registrada") }}
+        {{ nodo(padre, "padre", "no registrado") }}
+    </div>
+
+    <div class="conector"></div>
+
+    <div class="tier">
+        {% set partes = [] %}
+        {% if categoria %}{% set _ = partes.append(categoria) %}{% endif %}
+        {% if edad %}{% set _ = partes.append(edad) %}{% endif %}
+        {% if res.sexo %}{% set _ = partes.append('♀' if res.sexo == 'H' else '♂') %}{% endif %}
+        <span class="nodo foco"><span class="n">{{ res.nombre }}</span><span class="r">{{ partes | join(' · ') }}</span></span>
+    </div>
+
+    <div class="conector"></div>
+
+    <div class="tier-label">Hijos</div>
+    <div class="tier">
+        {% if hijos %}
+        {% for h in hijos %}
+        {% set hp = [] %}
+        {% if h.categoria %}{% set _ = hp.append(h.categoria) %}{% endif %}
+        {% if h.sexo %}{% set _ = hp.append('♀' if h.sexo == 'H' else '♂') %}{% endif %}
+        <a href="/reses/{{ h.id }}" class="nodo"><span class="n">{{ h.nombre }}</span><span class="r">{{ hp | join(' · ') }}</span></a>
+        {% endfor %}
+        {% else %}
+        <span class="nodo vacio"><span class="n">— sin hijos —</span><span class="r">ninguno registrado</span></span>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

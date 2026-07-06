@@ -12,12 +12,17 @@ from app.models.usuario import Usuario
 from app.services.categorias import TODAS as CATEGORIAS
 from app.services.categorias import categoria_mostrada, categoria_por_edad, edad_legible
 from app.services.reses import (
+    actualizar_res,
+    candidatos_padres,
     crear_res,
     hijos_de,
     listar_reses,
     numero_ya_usado,
     obtener_res,
+    resolver_ascendiente,
 )
+
+
 
 router = APIRouter(prefix="/reses")
 
@@ -157,6 +162,130 @@ def procesar_form_nueva(
             "sexos": SEXOS,
             "categorias": CATEGORIAS,
             "ok": f"Res '{res.nombre}' registrada.",
+        },
+    )
+
+@router.get("/{res_id}/editar")
+def mostrar_form_editar(request: Request, res_id: int, usuario: Usuario = Depends(usuario_actual)):
+    """Muestra el formulario de edición con los datos actuales de la res."""
+    with Session(engine) as session:
+        res = obtener_res(session, res_id, usuario.id)
+        if res is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Res no encontrada")
+        madres = candidatos_padres(session, usuario.id, excluir_id=res.id, sexo="H")
+        padres = candidatos_padres(session, usuario.id, excluir_id=res.id, sexo="M")
+
+    return templates.TemplateResponse(
+        request,
+        "res_editar.html",
+        {
+            "csrf_token": obtener_csrf_token(request),
+            "usuario": usuario,
+            "res": res,
+            "sexos": SEXOS,
+            "categorias": CATEGORIAS,
+            "madres": madres,
+            "padres": padres,
+        },
+    )
+
+
+@router.post("/{res_id}/editar")
+def procesar_form_editar(
+    request: Request,
+    res_id: int,
+    usuario: Usuario = Depends(usuario_actual),
+    nombre: str = Form(...),
+    numero: str = Form(""),
+    sexo: str = Form(""),
+    categoria: str = Form(""),
+    fecha_nacimiento: str = Form(""),
+    estado: str = Form("activa"),
+    estado_productivo: str = Form(""),
+    notas: str = Form(""),
+    madre_id: str = Form(""),
+    madre_nombre: str = Form(""),
+    padre_id: str = Form(""),
+    padre_nombre: str = Form(""),
+    csrf_token: str = Form(""),
+):
+    """Guarda los cambios y redirige al detalle (patrón PRG)."""
+    verificar_csrf(request, csrf_token)
+
+    with Session(engine) as session:
+        res = obtener_res(session, res_id, usuario.id)
+        if res is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Res no encontrada")
+
+        nombre = nombre.strip()
+        numero = numero.strip() or None
+
+        # Estado productivo solo para hembras reproductivas (Novilla/Vaca) — igual que al crear.
+        cat_final = categoria or categoria_por_edad(sexo or None, _parse_fecha(fecha_nacimiento))
+        es_reproductiva = (sexo == "H") and cat_final in ("Novilla", "Vaca")
+
+        # Madre/padre: si eliges una registrada guardamos su id; si no, el nombre libre. Nunca ambos.
+        m_id = int(madre_id) if madre_id else None
+        p_id = int(padre_id) if padre_id else None
+
+        actualizar_res(
+            session,
+            res,
+            nombre=nombre,
+            numero=numero,
+            sexo=sexo or None,
+            categoria=categoria or None,
+            fecha_nacimiento=_parse_fecha(fecha_nacimiento),
+            estado=estado or "activa",
+            estado_productivo=(estado_productivo or None) if es_reproductiva else None,
+            notas=notas.strip() or None,
+            madre_id=m_id,
+            madre_nombre=(madre_nombre.strip() or None) if not m_id else None,
+            padre_id=p_id,
+            padre_nombre=(padre_nombre.strip() or None) if not p_id else None,
+        )
+
+    return RedirectResponse(f"/reses/{res_id}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/{res_id}/arbol")
+def arbol(request: Request, res_id: int, usuario: Usuario = Depends(usuario_actual)):
+    """Árbol genealógico: abuelos + padres + la res + hijos (anti-IDOR)."""
+    with Session(engine) as session:
+        res = obtener_res(session, res_id, usuario.id)
+        if res is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Res no encontrada")
+
+        madre = resolver_ascendiente(session, res, "madre", usuario.id)
+        padre = resolver_ascendiente(session, res, "padre", usuario.id)
+
+        # Abuelos = padres de la madre y del padre (solo si el padre está registrado).
+        abuela_materna = resolver_ascendiente(session, madre["res"], "madre", usuario.id) if madre["res"] else None
+        abuelo_materno = resolver_ascendiente(session, madre["res"], "padre", usuario.id) if madre["res"] else None
+        abuela_paterna = resolver_ascendiente(session, padre["res"], "madre", usuario.id) if padre["res"] else None
+        abuelo_paterno = resolver_ascendiente(session, padre["res"], "padre", usuario.id) if padre["res"] else None
+
+        hijos = hijos_de(session, res.id, usuario.id)
+        hijos_vista = [
+            {"id": h.id, "nombre": h.nombre, "categoria": categoria_mostrada(h), "sexo": h.sexo}
+            for h in hijos
+        ]
+
+    return templates.TemplateResponse(
+        request,
+        "res_arbol.html",
+        {
+            "usuario": usuario,
+            "res": res,
+            "categoria": categoria_mostrada(res),
+            "edad": edad_legible(res.fecha_nacimiento),
+            "madre": madre,
+            "padre": padre,
+            "abuela_materna": abuela_materna,
+            "abuelo_materno": abuelo_materno,
+            "abuela_paterna": abuela_paterna,
+            "abuelo_paterno": abuelo_paterno,
+            "hijos": hijos_vista,
         },
     )
 

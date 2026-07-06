@@ -619,6 +619,14 @@ main.amplio { max-width: 620px; }
 .acciones { display: flex; gap: .6rem; }
 .acciones .btn { flex: 1; }
 
+/* ---------- Utilidades ---------- */
+.oculto { display: none; }
+.hint {
+    font-size: .82rem;
+    color: var(--tinta-suave);
+    margin-top: .35rem;
+}
+
 /* ---------- Árbol genealógico ---------- */
 .arbol { text-align: center; padding: .5rem 0; }
 .tier {

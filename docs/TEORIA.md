@@ -552,4 +552,29 @@ Para el dinamismo (mostrar/ocultar un campo) usamos un poco de JavaScript: escuc
 
 ---
 
+## 11. Editar registros y patrones de formularios
+
+### Crear vs editar: reutilizar el servicio
+Para **editar** no hacemos un `INSERT` nuevo, sino que **cargamos la fila existente, cambiamos sus campos y guardamos**. La función `actualizar_res(session, res, ...)` recibe la res **ya cargada** (con `obtener_res`, que verifica dueño → **anti-IDOR gratis**), le reasigna los atributos y hace `commit`. Al editar también marcamos `updated_at = datetime.now(timezone.utc)` para saber cuándo se tocó por última vez.
+
+### PRG — Post/Redirect/Get
+Al **guardar** con un `POST`, en vez de devolver el HTML directamente, hacemos un **redirect** (`RedirectResponse(..., status_code=303)`) a la página de detalle (`GET`). ¿Por qué? Si devolviéramos HTML tras el POST y el usuario **recarga (F5)**, el navegador **reenvía el formulario** y guardaría dos veces. Con el redirect, la barra del navegador queda en un `GET` y recargar es inofensivo. El código **303 See Other** le dice al navegador "ahora ve a esta otra URL con GET".
+
+### Formularios que llegan como texto
+Todo lo que envía un `<form>` llega como **texto** (string), aunque en la BD sea un número. Por eso los `id` de madre/padre (`madre_id`, `padre_id`) los convertimos con `int(...)` (o `None` si vienen vacíos) antes de guardarlos. Regla: **nunca confíes en el tipo** de lo que llega del formulario; conviértelo tú.
+
+### Precargar el formulario de edición
+La diferencia visible entre "crear" y "editar" es que el de editar llega con los campos **rellenos**. En Jinja: `value="{{ res.nombre }}"` en los inputs, y en los `<select>` marcamos la opción activa con `{% if res.sexo == 'M' %}selected{% endif %}`. Para la fecha, el input `type="date"` necesita formato `YYYY-MM-DD`: `res.fecha_nacimiento.strftime('%Y-%m-%d')`.
+
+### Rutas sensibles a mayúsculas
+Las rutas del servidor distinguen mayúsculas: `/login` **no es** `/Login`. (Nos pasó probando desde el teléfono: el iPhone autocapitalizaba y pedía `/Login` → 404.) Los **logs de uvicorn** muestran cada petición con su ruta y código (`GET /Login 404`), y son la mejor herramienta para diagnosticar. Truco para ver la app en el móvil sin errores de tipeo: **arrancar con `--host 0.0.0.0`** y entrar por **QR**.
+
+### Una función reutilizada (DRY) y macros de Jinja
+El árbol genealógico necesita resolver "¿quién es la madre/padre de X?" para 6 posiciones (2 padres + 4 abuelos). En vez de repetir ese `if` seis veces, lo pusimos en **una sola función** `resolver_ascendiente(...)` y la llamamos 6 veces. Es el principio **DRY** (*Don't Repeat Yourself*): una regla, un solo lugar. En la **vista** hicimos lo mismo con un **macro de Jinja** (`{% macro nodo(...) %}`): un trozo de HTML parametrizado que se invoca varias veces, en lugar de copiar-pegar el `<div>` de cada nodo. Menos código = menos errores y un solo sitio que cambiar.
+
+### Construir texto sin separadores sobrantes
+Para mostrar "Vaca · 4 años · ♀" sin que sobre un " · " cuando falta un dato, armamos una **lista** solo con las partes que existen y la unimos con `partes | join(' · ')`. Patrón útil: recolecta lo que hay, luego únelo — en vez de concatenar con condicionales frágiles.
+
+---
+
 *Documento vivo — se amplía conforme avanzamos.*
