@@ -390,6 +390,12 @@ main.centrado {
 main.amplio { max-width: 620px; }
 
 /* ---------- Resumen del hato (contadores) ---------- */
+.seccion-titulo {
+    font-family: "Fraunces", serif;
+    font-size: 1.15rem;
+    color: var(--verde);
+    margin: 1.4rem 0 .2rem;
+}
 .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 from sqlmodel import Session, select
 from app.models.res import Res
+from app.services.categorias import categoria_mostrada
+
 
 
 def listar_reses(
@@ -165,3 +167,34 @@ def cambiar_estado(session: Session, res: Res, nuevo_estado: str) -> Res:
     session.commit()
     session.refresh(res)
     return res
+
+
+def censo_hato(session: Session, usuario_id: int) -> dict:
+    """Censo del hato: cuenta las reses del usuario por estado y,
+    entre las activas, por categoría (calculada al vuelo)."""
+    reses = session.exec(
+        select(Res).where(Res.usuario_id == usuario_id)
+    ).all()
+
+    por_estado = {"activa": 0, "vendida": 0, "muerta": 0}
+    por_categoria: dict[str, int] = {}
+
+    for res in reses:
+        por_estado[res.estado] = por_estado.get(res.estado, 0) + 1
+        if res.estado == "activa":
+            cat = categoria_mostrada(res) or "Sin categoría"
+            por_categoria[cat] = por_categoria.get(cat, 0) + 1
+
+    # Grupo más grande primero (como el mockup: Vacas arriba)
+    categorias = [
+        {"nombre": nombre, "conteo": conteo}
+        for nombre, conteo in sorted(
+            por_categoria.items(), key=lambda par: par[1], reverse=True
+        )
+    ]
+
+    return {
+        "categorias": categorias,
+        "total_activas": por_estado["activa"],
+        "por_estado": por_estado,
+    }

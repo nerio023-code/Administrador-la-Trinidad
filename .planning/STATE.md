@@ -2,8 +2,8 @@
 
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 3 — Inventario (EN CURSO ~88%)
-**Next Action:** Fase 3, Paso 8 — Dashboard real en inicio (contadores por categoría, tipo censo). ⚠️ Preguntar a Nerio si el backend lo hace él o Claude.
+**Current Phase:** 3 — Inventario (EN CURSO ~94%)
+**Next Action:** Fase 3, Paso 9 — Tests de reses (aislamiento por dueño, IDOR, categoría automática). ⚠️ Preguntar a Nerio si el backend lo hace él o Claude.
 **Last Updated:** 2026-07-06
 
 ## Current Position
@@ -49,8 +49,8 @@
 5. [x] Editar res (incl. asignar madre/padre) — servicios `actualizar_res`/`candidatos_padres` (Nerio), rutas GET/POST `/reses/{id}/editar` (Nerio) con anti-IDOR + PRG (303), plantilla `res_editar.html` (Claude) con selectores madre/padre + reuso de `res_form.js`. Probado en móvil, OK.
 6. [x] Árbol genealógico real (`/reses/{id}/arbol`) — servicio `resolver_ascendiente` (Nerio, reusado 6x), ruta GET (Nerio, anti-IDOR), plantilla `res_arbol.html` (Claude, macro Jinja `nodo`). Abuelos+padres+foco+hijos. Probado OK.
 7. [x] Marcar vendida/muerta (soft delete) — servicio `cambiar_estado` + ruta POST `/reses/{id}/estado` (Nerio, lista blanca `ESTADOS`, CSRF, anti-IDOR, PRG), botones en detalle + `acciones.js` (confirmación) + CSS (Claude). Probado OK.
-8. [ ] Dashboard real en inicio (contadores por categoría, tipo censo) ← AQUÍ
-9. [ ] Tests de reses (aislamiento por dueño, IDOR, categoría)
+8. [x] Dashboard real en inicio (censo) — servicio `censo_hato` (Nerio: cuenta por estado y por categoría calculada al vuelo, patrón "contar en Python"), router `paginas.py` conectado (Nerio), plantilla `inicio.html` con tarjetas `.stats` + estado vacío + línea vendidas/muertas (Claude), CSS `.seccion-titulo`. Probado OK.
+9. [ ] Tests de reses (aislamiento por dueño, IDOR, categoría) ← AQUÍ
 
 **Diseño de todas las páginas aprobado:** ver `.planning/DISENO-PAGINAS.md` + mockups en `app/static/mockups/`.
 **Regla CSP:** nada de JS/CSS inline (ni `style=""` ni `onchange=""`) → todo en `.js`/`.css` externos.

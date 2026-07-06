@@ -581,6 +581,27 @@ Cuando una res se vende o muere **no la borramos**: cambiamos su `estado` a `ven
 ### Confirmar acciones sensibles (sin JS inline)
 Antes de marcar vendida/muerta pedimos confirmación con `window.confirm(...)`. Como la CSP prohíbe `onclick` inline, el diálogo va en un archivo `.js` externo que intercepta el `submit` de los formularios marcados con `data-*` (leemos el mensaje desde `form.dataset.confirm`). Los atributos `data-...` son la forma estándar de pasar datos del HTML al JS sin ensuciar la lógica.
 
+## 12. Dashboard: agregar y contar datos
+
+### Contar en Python cuando el dato es calculado
+Para un "censo" (cuántas reses hay de cada tipo) lo natural sería un `GROUP BY` de SQL. Pero aquí **no se puede**: la categoría (Vaca, Becerro…) no vive en una columna, se **calcula al vuelo** desde `fecha_nacimiento + sexo` con `categoria_mostrada(res)`. SQL no conoce esa función. Regla general: **si el criterio de agrupación es un dato derivado (calculado), agrupa en Python**, no en la base de datos. Traemos las filas con UNA consulta y las recorremos contando.
+
+### El diccionario contador
+Patrón para contar sin muchos `if`:
+```python
+conteo[clave] = conteo.get(clave, 0) + 1
+```
+`dict.get(clave, 0)` devuelve el valor actual, o `0` si la clave aún no existe. Así la primera vez arranca en 0 y suma 1; las siguientes, acumula. Evita tener que inicializar cada categoría a mano.
+
+### Ordenar por el valor (no por la clave)
+`sorted(por_categoria.items(), key=lambda par: par[1], reverse=True)` ordena los pares `(nombre, conteo)` por el **segundo** elemento (el conteo), de mayor a menor. El `key=lambda` le dice a `sorted` *por qué campo* comparar; `reverse=True` invierte el orden. Así el grupo más grande (Vacas) sale primero, como en el mockup.
+
+### El router abre y cierra la sesión; el servicio solo consulta
+La lógica de conteo (`censo_hato`) recibe una `session` ya abierta y **no** la crea ni la cierra: así es reutilizable y testeable. Quien decide el ciclo de vida de la conexión es el **router** con `with Session(engine) as session:` — se cierra sola al renderizar. Separar "quién abre la conexión" de "quién hace la consulta" mantiene los servicios puros.
+
+### Estado vacío y pluralización en la plantilla
+Buen dashboard = pensar los bordes. Si `total_activas == 0`, en vez de una rejilla vacía mostramos un mensaje amable ("Aún no has registrado reses…"). Y para textos como "1 vendida" vs "3 vendidas" usamos una condición Jinja inline: `{{ 's' if n != 1 }}`. Cuidar singular/plural y el estado vacío es lo que separa una interfaz cruda de una pulida.
+
 ---
 
 *Documento vivo — se amplía conforme avanzamos.*

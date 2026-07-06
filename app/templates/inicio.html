@@ -25,6 +25,35 @@
         · <span class="txt-dorado">administrador</span>{% endif %}
     </p>
 
+    <h2 class="seccion-titulo">Tu hato hoy</h2>
+
+    {% if censo.total_activas > 0 %}
+    <div class="stats">
+        {% for cat in censo.categorias %}
+        <div class="stat">
+            <div class="num">{{ cat.conteo }}</div>
+            <div class="lbl">{{ cat.nombre }}</div>
+        </div>
+        {% endfor %}
+        <div class="stat total">
+            <div class="num">{{ censo.total_activas }}</div>
+            <div class="lbl">Reses activas</div>
+        </div>
+    </div>
+
+    {% if censo.por_estado.vendida or censo.por_estado.muerta %}
+    <p class="hint text-center">
+        {% if censo.por_estado.vendida %}{{ censo.por_estado.vendida }} vendida{{ 's' if censo.por_estado.vendida != 1 }}{% endif %}
+        {% if censo.por_estado.vendida and censo.por_estado.muerta %} · {% endif %}
+        {% if censo.por_estado.muerta %}{{ censo.por_estado.muerta }} muerta{{ 's' if censo.por_estado.muerta != 1 }}{% endif %}
+    </p>
+    {% endif %}
+    {% else %}
+    <p class="text-center subtitulo">
+        Aún no has registrado reses. Empieza agregando la primera. 🐄
+    </p>
+    {% endif %}
+
     <a href="/reses/nueva" class="btn mt">🐄 Registrar res</a>
     <a href="/reses" class="btn secundario mt">📋 Ver todas las reses</a>
 
