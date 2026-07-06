@@ -96,4 +96,32 @@
 <div class="acciones">
     <a href="/reses/{{ res.id }}/editar" class="btn">✏️ Editar</a>
 </div>
+
+<div class="acciones-estado">
+    {% if res.estado == 'activa' %}
+    <form method="post" action="/reses/{{ res.id }}/estado" class="accion-form"
+          data-confirm="¿Marcar a {{ res.nombre }} como VENDIDA? Saldrá de la lista principal.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="estado" value="vendida">
+        <button type="submit" class="btn secundario">💰 Marcar vendida</button>
+    </form>
+    <form method="post" action="/reses/{{ res.id }}/estado" class="accion-form"
+          data-confirm="¿Marcar a {{ res.nombre }} como MUERTA? Saldrá de la lista principal.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="estado" value="muerta">
+        <button type="submit" class="btn peligro">🪦 Marcar muerta</button>
+    </form>
+    {% else %}
+    <form method="post" action="/reses/{{ res.id }}/estado" class="accion-form"
+          data-confirm="¿Reactivar a {{ res.nombre }}? Volverá a la lista principal.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="estado" value="activa">
+        <button type="submit" class="btn">↩️ Reactivar</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/acciones.js"></script>
 {% endblock %}

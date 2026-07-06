@@ -13,6 +13,7 @@ from app.services.categorias import TODAS as CATEGORIAS
 from app.services.categorias import categoria_mostrada, categoria_por_edad, edad_legible
 from app.services.reses import (
     actualizar_res,
+    cambiar_estado,
     candidatos_padres,
     crear_res,
     hijos_de,
@@ -27,6 +28,8 @@ from app.services.reses import (
 router = APIRouter(prefix="/reses")
 
 SEXOS = ["M", "H"]
+ESTADOS = ["activa", "vendida", "muerta"]
+
 
 
 @router.get("")
@@ -311,6 +314,7 @@ def detalle(request: Request, res_id: int, usuario: Usuario = Depends(usuario_ac
         request,
         "reses_detalle.html",
         {
+            "csrf_token": obtener_csrf_token(request),
             "usuario": usuario,
             "res": res,
             "categoria": categoria_mostrada(res),
@@ -320,3 +324,25 @@ def detalle(request: Request, res_id: int, usuario: Usuario = Depends(usuario_ac
             "hijos": hijos_vista,
         },
     )
+
+@router.post("/{res_id}/estado")
+def cambiar_estado_res(
+    request: Request,
+    res_id: int,
+    usuario: Usuario = Depends(usuario_actual),
+    estado: str = Form(...),
+    csrf_token: str = Form(""),
+):
+    """Marca la res como vendida/muerta/activa (soft delete). PRG + anti-IDOR."""
+    verificar_csrf(request, csrf_token)
+
+    if estado not in ESTADOS:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Estado inválido")
+
+    with Session(engine) as session:
+        res = obtener_res(session, res_id, usuario.id)
+        if res is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Res no encontrada")
+        cambiar_estado(session, res, estado)
+
+    return RedirectResponse(f"/reses/{res_id}", status_code=status.HTTP_303_SEE_OTHER)

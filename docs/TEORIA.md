@@ -575,6 +575,12 @@ El árbol genealógico necesita resolver "¿quién es la madre/padre de X?" para
 ### Construir texto sin separadores sobrantes
 Para mostrar "Vaca · 4 años · ♀" sin que sobre un " · " cuando falta un dato, armamos una **lista** solo con las partes que existen y la unimos con `partes | join(' · ')`. Patrón útil: recolecta lo que hay, luego únelo — en vez de concatenar con condicionales frágiles.
 
+### Soft delete (borrado suave) y lista blanca
+Cuando una res se vende o muere **no la borramos**: cambiamos su `estado` a `vendida`/`muerta` y la ocultamos de la lista (que filtra por `activa` por defecto). Así se **preserva la genealogía y el historial** — una res vendida sigue siendo la madre registrada de sus hijos. Borrar de verdad rompería esas referencias. Para decidir el nuevo estado usamos una **lista blanca** (`ESTADOS = ["activa","vendida","muerta"]`): si lo que llega del formulario no está en ella, respondemos 400. Validar contra una lista de valores permitidos (en vez de aceptar cualquier texto) es una defensa básica: el usuario no impone valores arbitrarios.
+
+### Confirmar acciones sensibles (sin JS inline)
+Antes de marcar vendida/muerta pedimos confirmación con `window.confirm(...)`. Como la CSP prohíbe `onclick` inline, el diálogo va en un archivo `.js` externo que intercepta el `submit` de los formularios marcados con `data-*` (leemos el mensaje desde `form.dataset.confirm`). Los atributos `data-...` son la forma estándar de pasar datos del HTML al JS sin ensuciar la lógica.
+
 ---
 
 *Documento vivo — se amplía conforme avanzamos.*

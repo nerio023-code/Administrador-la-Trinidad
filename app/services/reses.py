@@ -155,3 +155,13 @@ def resolver_ascendiente(session: Session, res: Res, rol: str, usuario_id: int) 
     if pnombre:
         return {"res": None, "id": None, "nombre": pnombre}
     return {"res": None, "id": None, "nombre": None}
+
+
+def cambiar_estado(session: Session, res: Res, nuevo_estado: str) -> Res:
+    """Soft delete: cambia el estado de la res (activa/vendida/muerta) sin borrarla."""
+    res.estado = nuevo_estado
+    res.updated_at = datetime.now(timezone.utc)
+    session.add(res)
+    session.commit()
+    session.refresh(res)
+    return res

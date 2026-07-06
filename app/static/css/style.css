@@ -619,6 +619,11 @@ main.amplio { max-width: 620px; }
 .acciones { display: flex; gap: .6rem; }
 .acciones .btn { flex: 1; }
 
+/* Acciones de estado (soft delete): vendida / muerta / reactivar */
+.acciones-estado { display: flex; gap: .6rem; margin-top: .6rem; }
+.acciones-estado .accion-form { flex: 1; display: flex; margin: 0; }
+.acciones-estado .btn { flex: 1; }
+
 /* ---------- Utilidades ---------- */
 .oculto { display: none; }
 .hint {
