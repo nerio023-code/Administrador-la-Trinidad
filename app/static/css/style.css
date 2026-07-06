@@ -389,6 +389,29 @@ main.centrado {
 /* ---------- Contenedor más ancho (dashboard, listas) ---------- */
 main.amplio { max-width: 620px; }
 
+/* ---------- Páginas de error (404 / 403 / 500) ---------- */
+.error-page { text-align: center; padding: 2.5rem 1rem 1.5rem; }
+.error-toro { font-size: 3.5rem; line-height: 1; }
+.error-codigo {
+    font-family: "Fraunces", serif;
+    font-size: 4.5rem;
+    font-weight: 600;
+    color: var(--verde);
+    line-height: 1;
+    margin-top: .2rem;
+}
+.error-titulo { font-size: 1.4rem; margin: .5rem 0 .3rem; }
+.error-mensaje {
+    color: var(--tinta-suave);
+    max-width: 30rem;
+    margin: 0 auto 1.2rem;
+}
+.error-page .btn {
+    max-width: 18rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
 /* ---------- Resumen del hato (contadores) ---------- */
 .seccion-titulo {
     font-family: "Fraunces", serif;
@@ -698,3 +721,37 @@ main.amplio { max-width: 620px; }
 .text-center { text-align: center; }
 .txt-dorado { color: var(--dorado); }
 .txt-suave { color: var(--tinta-suave); }
+
+/* ---------- Accesibilidad: foco visible al navegar con teclado ---------- */
+/* :focus-visible se activa solo con teclado (no al hacer clic con el ratón),
+   así el borde de foco no molesta a quien usa mouse pero guía a quien usa Tab. */
+.btn:focus-visible,
+.site-header .brand:focus-visible,
+.site-header .nav a:focus-visible,
+.volver:focus-visible,
+.card a:focus-visible,
+.nodo:focus-visible {
+    outline: 3px solid var(--dorado);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+.check input:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+/* ---------- Responsive: teléfonos angostos (≤ 420px) ---------- */
+@media (max-width: 420px) {
+    .site-header { padding: .6rem .8rem; gap: .5rem; }
+    .site-header .brand { font-size: 1.02rem; }
+    .site-header .brand .mark { width: 30px; height: 30px; font-size: 1rem; }
+    .site-header .user { font-size: .8rem; }
+    .site-header .nav { gap: .8rem; }
+    main { padding: 1.1rem .85rem 2rem; }
+    .card { padding: 1.3rem 1.05rem; }
+    .stats { gap: .5rem; }
+    .stat { padding: .8rem .3rem; }
+    .stat .num { font-size: 1.55rem; }
+    .error-toro { font-size: 3rem; }
+    .error-codigo { font-size: 3.6rem; }
+}

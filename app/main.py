@@ -5,6 +5,7 @@ from slowapi.errors import RateLimitExceeded
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.core.config import settings
+from app.core.errores import registrar_errores
 from app.core.ratelimit import limiter
 from app.core.security import register_security_headers
 from app.routers import admin, auth, paginas, reses
@@ -27,6 +28,7 @@ app.add_middleware(
 )
 
 register_security_headers(app)
+registrar_errores(app)
 
 app.include_router(auth.router)
 app.include_router(admin.router)

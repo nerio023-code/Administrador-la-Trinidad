@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ codigo }} — La Trinidad{% endblock %}
+
+{% block main_class %}amplio{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-toro">🐂</div>
+    <div class="error-codigo">{{ codigo }}</div>
+    <h1 class="error-titulo">{{ titulo }}</h1>
+    <p class="error-mensaje">{{ mensaje }}</p>
+    <a href="/" class="btn mt">↩️ Volver al inicio</a>
+</div>
+{% endblock %}

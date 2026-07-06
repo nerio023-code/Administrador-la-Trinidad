@@ -2,8 +2,8 @@
 
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 3 — Inventario (EN CURSO ~94%)
-**Next Action:** Fase 3, Paso 9 — Tests de reses (aislamiento por dueño, IDOR, categoría automática). ⚠️ Preguntar a Nerio si el backend lo hace él o Claude.
+**Current Phase:** 7 — Pulido estético (✅ COMPLETA)
+**Next Action:** Fase 8 — Deploy (SQLite→PostgreSQL, Render, SECRET_KEY/DEBUG=False, HTTPS/HSTS, admin en prod, cargar hato real). ⚠️ Preguntar a Nerio qué partes del backend hace él.
 **Last Updated:** 2026-07-06
 
 ## Current Position
@@ -50,9 +50,21 @@
 6. [x] Árbol genealógico real (`/reses/{id}/arbol`) — servicio `resolver_ascendiente` (Nerio, reusado 6x), ruta GET (Nerio, anti-IDOR), plantilla `res_arbol.html` (Claude, macro Jinja `nodo`). Abuelos+padres+foco+hijos. Probado OK.
 7. [x] Marcar vendida/muerta (soft delete) — servicio `cambiar_estado` + ruta POST `/reses/{id}/estado` (Nerio, lista blanca `ESTADOS`, CSRF, anti-IDOR, PRG), botones en detalle + `acciones.js` (confirmación) + CSS (Claude). Probado OK.
 8. [x] Dashboard real en inicio (censo) — servicio `censo_hato` (Nerio: cuenta por estado y por categoría calculada al vuelo, patrón "contar en Python"), router `paginas.py` conectado (Nerio), plantilla `inicio.html` con tarjetas `.stats` + estado vacío + línea vendidas/muertas (Claude), CSS `.seccion-titulo`. Probado OK.
-9. [ ] Tests de reses (aislamiento por dueño, IDOR, categoría) ← AQUÍ
+9. [x] Tests de reses — `tests/test_reses.py` (Claude, uno a uno explicado a Nerio): categoría automática (hembras/machos/datos faltantes, con `hoy` fijo), censo (conteo por estado+categoría, aislamiento), crear/soft-delete/`obtener_res` anti-IDOR, y anti-IDOR por HTTP con `TestClient` (404 a res ajena en detalle/editar/árbol). 16 tests verdes en total.
 
-**Diseño de todas las páginas aprobado:** ver `.planning/DISENO-PAGINAS.md` + mockups en `app/static/mockups/`.
+✅ FASE 3 COMPLETA — inventario de reses terminado y probado (registrar, categoría auto, lista/filtros, detalle, editar, árbol genealógico, soft delete, dashboard/censo, tests).
+
+## Progreso Fase 7 — Pulido estético (EN CURSO)
+1. [x] Páginas de error propias 404/403/500 — plantilla única `error.html` (toro + número grande, Claude), `app/core/errores.py` (Claude: exception handlers, respeta 3xx/redirect, 500 amable solo en prod, oculta traceback), `registrar_errores(app)` en `main.py`, CSS `.error-*`. Probado (404/403), 16 tests siguen verdes.
+2. [x] Limpiar mockups — borrada `app/static/mockups/`.
+3. [x] Validación visible en formularios — repaso: res_form/login/admin ya muestran alertas server-side (ok/advertencia/error con role, repoblado de datos, "guardar de todos modos"). Se quitaron los 3 `style=""` inline de res_form (arregla parpadeo del campo productivo + CSP limpia).
+4. [x] Accesibilidad básica — `:focus-visible` en botones/enlaces/checkbox (CSS), labels ya presentes en todos los inputs, alerts con role. Estilos inline eliminados de plantillas (CSP 100% limpia).
+5. [x] Repaso responsive — `@media (max-width:420px)` afina header/card/stats/error en teléfonos angostos. res_form.js usa `classList.toggle('oculto')` en vez de style.display.
+
+✅ FASE 7 COMPLETA — pulido estético terminado (páginas de error, mockups limpios, validación visible, accesibilidad de teclado, responsive). 16 tests verdes.
+→ Siguiente: Fase 8 (Deploy).
+
+**Diseño de todas las páginas aprobado:** ver `.planning/DISENO-PAGINAS.md`.
 **Regla CSP:** nada de JS/CSS inline (ni `style=""` ni `onchange=""`) → todo en `.js`/`.css` externos.
 **Reglas de trabajo:** preguntar antes de cada tarea de backend (Nerio o Claude); Nerio aprueba cada página.
 **Carga del inventario real:** pendiente — Nerio consulta con su papá (seed de nombres vs papá ingresa por la app).

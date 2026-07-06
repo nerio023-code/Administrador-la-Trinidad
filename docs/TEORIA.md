@@ -602,6 +602,71 @@ La lógica de conteo (`censo_hato`) recibe una `session` ya abierta y **no** la 
 ### Estado vacío y pluralización en la plantilla
 Buen dashboard = pensar los bordes. Si `total_activas == 0`, en vez de una rejilla vacía mostramos un mensaje amable ("Aún no has registrado reses…"). Y para textos como "1 vendida" vs "3 vendidas" usamos una condición Jinja inline: `{{ 's' if n != 1 }}`. Cuidar singular/plural y el estado vacío es lo que separa una interfaz cruda de una pulida.
 
+## 13. Tests del inventario (lo que aprendimos escribiéndolos)
+
+### ¿Qué es un test?
+Un **test** es un pequeño programa que **prueba otro programa**. Es código que llama a tu código con una situación conocida y comprueba (`assert`) que la respuesta es la esperada. Ejemplo en palabras: *"si le pido la categoría de una hembra de 5 años, DEBE responder 'Vaca'; si no, avísame"*. No lo revisa un humano abriendo el navegador: lo revisa la máquina, en menos de un segundo, cada vez que se lo pidas (`uv run pytest`).
+
+### ¿Para qué sirve? ¿Por qué lo hacemos?
+- **Red de seguridad (lo principal).** El proyecto va a seguir creciendo y vas a tocar código viejo. Sin tests, un cambio inocente puede romper algo lejano y **nadie se entera hasta que el usuario lo sufre**. Con tests, el segundo que rompes algo, `pytest` se pone rojo y te dice exactamente qué. Esto se llama evitar **regresiones** (que algo que ya funcionaba deje de funcionar).
+- **Confianza para cambiar.** Poder refactorizar o agregar features sin miedo, porque los tests te avisan si rompiste una regla.
+- **Documentación viva.** Leer `test_no_puede_ver_res_de_otro_dueno_por_http` te dice, sin ambigüedad, cómo DEBE comportarse la app. Los tests son ejemplos ejecutables de las reglas del negocio.
+- **Probar lo caro/peligroso a mano.** Verificar el anti-IDOR abriendo el navegador con dos usuarios es tedioso y fácil de olvidar. El test lo hace por ti, siempre, gratis.
+
+### ¿Se borran los tests cuando terminamos? — NO
+Esta es la clave: **los tests NO se borran. Se quedan para siempre en el repositorio y se corren una y otra vez.** No son scripts de "usar y tirar". Su valor no está en escribirlos hoy, sino en **volver a correrlos mañana, el mes que viene y dentro de un año**, cada vez que cambies algo. Un test borrado es una red de seguridad que quitaste. Viven en la carpeta `tests/`, se versionan con git junto al código, y en proyectos serios se corren **automáticamente** en cada `commit`/`push` (eso se llama CI — integración continua). Regla mental: *código nuevo o cambiado → sus tests viven con él, permanentemente.*
+
+> Ojo, no confundir: los **tests** se quedan. Lo que sí es temporal es la **base de datos de prueba** (`test.db`): el `conftest.py` la crea vacía antes de cada test y la borra al terminar, para que un test no ensucie a otro. Esa limpieza es de los *datos*, no de los tests.
+
+### Anatomía de un test: Arrange–Act–Assert
+Todo test tiene 3 momentos: **preparar** los datos, **actuar** (llamar la función/ruta), y **afirmar** (`assert`) que el resultado es el esperado. `assert cond` no hace nada si `cond` es verdadera, pero **detiene el test y lo marca como fallido** si es falsa. Un test sin `assert` no prueba nada.
+
+### Tests deterministas (el "hoy" fijo)
+Si la lógica depende de la fecha (la edad, la categoría), pasar la fecha real haría que un test escrito hoy **falle el año que viene**. Solución: inyectar `hoy=date(2026,1,1)` a mano. **Un test debe dar el mismo resultado sin importar cuándo se corre.** Por eso las funciones aceptan un `hoy` opcional: es un "gancho" para poder testearlas. En el censo hicimos lo mismo por otra vía: creamos las reses con `categoria=` explícita, así el conteo no dependía de la fecha.
+
+### Probar el camino feliz Y el que falla
+No basta con probar que la función acierta con datos buenos. También probamos qué pasa cuando **falta un dato** (`categoria_por_edad(None, ...)` → `None`). En producción hay registros incompletos; el test garantiza que la app **degrada con elegancia** en vez de romperse.
+
+### Un test = una historia
+Cada test prueba una sola cosa y su nombre lo dice (`test_censo_respeta_aislamiento_por_dueno`). Así, cuando algo se rompe, el nombre del test que falla ya te señala dónde mirar. Tests pequeños y bien nombrados = diagnóstico instantáneo.
+
+### Probar la seguridad, no solo la lógica (test anti-IDOR)
+El test más valioso del inventario no prueba una cuenta: prueba que **un usuario NO puede ver la res de otro** metiendo su id en la URL (`GET /reses/{id_ajeno}` → 404). Esto se prueba a dos niveles: en el **servicio** (`obtener_res` devuelve `None` a otro dueño) y por **HTTP real** con `TestClient` (login como B, intentar la res de A). Las reglas de seguridad son código como cualquier otro: si no las pruebas, un cambio futuro puede romperlas en silencio.
+
+### `TestClient`: HTTP sin levantar servidor
+`TestClient(app)` simula peticiones HTTP reales (con cookies de sesión, redirecciones, etc.) sin abrir un puerto. Perfecto para probar el flujo completo: login → guardar cookie → pedir una ruta protegida → verificar el código de estado.
+
+## 14. Páginas de error propias (exception handlers)
+
+### Qué es un *exception handler*
+Es una función que el framework llama **cuando ocurre un error** de cierto tipo, para decidir qué responder. Por defecto FastAPI, ante un 404, devuelve un JSON crudo (`{"detail":"Not Found"}`). Registrando un handler para `HTTPException` interceptamos eso y devolvemos **nuestra** página con la marca. Se registran con `app.add_exception_handler(TipoDeError, funcion)`.
+
+### Reusar UNA plantilla para todos los errores
+En vez de `404.html`, `403.html`, `500.html` por separado, usamos **una** `error.html` que recibe `codigo`, `titulo` y `mensaje` como variables. El handler decide qué texto pasarle según el código (un diccionario `MENSAJES`). Menos archivos, un solo lugar que cambiar (DRY).
+
+### Los 3xx NO son errores (respetar las redirecciones)
+`HTTPException` no solo se usa para errores: en esta app, "no hay sesión → al login" se hace lanzando `HTTPException(303, Location=/login)`. Si el handler mostrara una página de error para *todo*, rompería ese redirect. Por eso el handler comprueba: si el código es `< 400` y trae un `Location`, devuelve una `RedirectResponse` a ese destino en vez de una página de error. Lección: un mismo mecanismo (excepción) puede significar cosas distintas; el handler debe distinguirlas.
+
+### El 500 y la fuga de información
+Cuando ocurre un error **no previsto** (500), **jamás** se le muestra al usuario el detalle técnico (el *traceback*): revelaría rutas de archivos, nombres de variables, versiones… pistas para un atacante. Al usuario solo un mensaje genérico. Pero en **desarrollo** sí queremos ver el traceback para depurar. Patrón profesional: la página amable del 500 **solo se activa en producción** (`if not settings.debug`). En dev, se deja el traceback de FastAPI. Un mismo código, dos comportamientos según el entorno.
+
+### Las cabeceras de seguridad también cubren estas páginas
+Como las cabeceras de seguridad se aplican por *middleware* (que envuelve toda la respuesta, incluidas las de los handlers de error), las páginas de error también salen con `X-Frame-Options`, CSP, etc. No hay que hacer nada extra.
+
+## 15. Pulido: accesibilidad, responsive y consistencia CSP
+
+### Foco visible con `:focus-visible` (accesibilidad de teclado)
+Quien navega con el teclado (Tab) necesita **ver** dónde está parado. La pseudo-clase `:focus-visible` dibuja un borde de foco **solo cuando el foco viene del teclado**, no al hacer clic con el ratón (que sería molesto). Se lo pusimos a botones, enlaces y checkboxes. Regla de accesibilidad: todo elemento interactivo debe tener un indicador de foco claro y con buen contraste.
+
+### La CSP también bloquea `style=""` inline (no solo `<script>`)
+`Content-Security-Policy: default-src 'self'` no solo bloquea el JS inline; también bloquea los **estilos inline** (`style="display:none"`, `style="margin:..."`). El navegador los **ignora**. Teníamos un `style="display:none"` en el campo de estado productivo: la CSP lo ignoraba, así que el campo se veía un instante hasta que el JS lo ocultaba (un "parpadeo"). La solución: mover todo a **clases** en el CSS (`.oculto`, `.hint`, `.mt`) y que el JS **alterne la clase** (`classList.toggle`) en vez de escribir `element.style`. Lección: la CSP empuja a separar contenido (HTML), presentación (CSS) y comportamiento (JS) — que además es buena práctica.
+
+### `element.style` por JS sí funciona con CSP (pero la clase es mejor)
+Dato fino: la CSP bloquea el atributo `style` escrito en el HTML, pero **no** bloquea los estilos que el JavaScript asigna con `element.style.x = ...`. Por eso el parpadeo se corregía solo al correr el JS. Aun así preferimos `classList.toggle("oculto")`: es más limpio, reutiliza el CSS y no mezcla presentación dentro del JS.
+
+### Responsive con un breakpoint móvil
+El layout ya era de una columna con `max-width`, así que se adaptaba solo. Añadimos un `@media (max-width: 420px)` para afinar en teléfonos angostos: menos padding, tipografías un poco menores, header más compacto. Un *media query* aplica reglas CSS solo cuando se cumple una condición del dispositivo (aquí, ancho ≤ 420px). Mobile-first: el papá usa Android en el campo.
+
 ---
 
 *Documento vivo — se amplía conforme avanzamos.*

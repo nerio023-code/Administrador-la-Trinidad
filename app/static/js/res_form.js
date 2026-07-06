@@ -6,7 +6,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!sexo || !campo) return;
 
     function actualizar() {
-        campo.style.display = sexo.value === "H" ? "" : "none";
+        // Alterna la clase .oculto (definida en el CSS) en vez de un estilo
+        // inline: así respeta la CSP y evita el parpadeo al cargar.
+        campo.classList.toggle("oculto", sexo.value !== "H");
     }
 
     sexo.addEventListener("change", actualizar);
