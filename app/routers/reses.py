@@ -10,7 +10,7 @@ from app.core.dependencies import usuario_actual
 from app.core.templates import templates
 from app.models.usuario import Usuario
 from app.services.categorias import TODAS as CATEGORIAS
-from app.services.categorias import categoria_mostrada, categoria_por_edad, edad_legible
+from app.services.categorias import categoria_mostrada, edad_legible
 from app.services.reses import (
     actualizar_res,
     cambiar_estado,
@@ -53,7 +53,7 @@ def listar(
         vista.append({
             "id": r.id, "nombre": r.nombre, "numero": r.numero,
             "categoria": cat, "edad": edad_legible(r.fecha_nacimiento),
-            "sexo": r.sexo, "estado": r.estado,
+            "sexo": r.sexo, "estado": r.estado, "prenada": r.prenada,
         })
 
     return templates.TemplateResponse(
@@ -100,6 +100,7 @@ def procesar_form_nueva(
     fecha_nacimiento: str = Form(""),
     estado: str = Form("activa"),
     estado_productivo: str = Form(""),
+    prenada: bool = Form(False),
     notas: str = Form(""),
     confirmar: str = Form(""),
     csrf_token: str = Form(""),
@@ -114,7 +115,8 @@ def procesar_form_nueva(
     datos = {
         "nombre": nombre, "numero": numero or "", "sexo": sexo,
         "categoria": categoria, "fecha_nacimiento": fecha_nacimiento,
-        "estado": estado, "estado_productivo": estado_productivo, "notas": notas,
+        "estado": estado, "estado_productivo": estado_productivo,
+        "prenada": prenada, "notas": notas,
     }
     contexto = {
         "csrf_token": obtener_csrf_token(request),
@@ -137,11 +139,8 @@ def procesar_form_nueva(
             )
             return templates.TemplateResponse(request, "res_form.html", contexto)
 
-        # Categoria final: la manual (override/respaldo) o la calculada por edad.
-        # El estado productivo solo aplica a hembras reproductivas (Novilla/Vaca).
-        cat_final = categoria or categoria_por_edad(sexo or None, _parse_fecha(fecha_nacimiento))
-        es_reproductiva = (sexo == "H") and cat_final in ("Novilla", "Vaca")
-
+        # La regla "solo Novilla/Vaca" para estado_productivo y preñez la aplica
+        # el servicio (crear_res) en un solo lugar. Aqui solo pasamos los datos.
         res = crear_res(
             session,
             usuario_id=usuario.id,
@@ -151,7 +150,8 @@ def procesar_form_nueva(
             categoria=categoria or None,
             fecha_nacimiento=_parse_fecha(fecha_nacimiento),
             estado=estado or "activa",
-            estado_productivo=(estado_productivo or None) if es_reproductiva else None,
+            estado_productivo=estado_productivo or None,
+            prenada=prenada,
             notas=notas.strip() or None,
         )
 
@@ -205,6 +205,7 @@ def procesar_form_editar(
     fecha_nacimiento: str = Form(""),
     estado: str = Form("activa"),
     estado_productivo: str = Form(""),
+    prenada: bool = Form(False),
     notas: str = Form(""),
     madre_id: str = Form(""),
     madre_nombre: str = Form(""),
@@ -223,14 +224,11 @@ def procesar_form_editar(
         nombre = nombre.strip()
         numero = numero.strip() or None
 
-        # Estado productivo solo para hembras reproductivas (Novilla/Vaca) — igual que al crear.
-        cat_final = categoria or categoria_por_edad(sexo or None, _parse_fecha(fecha_nacimiento))
-        es_reproductiva = (sexo == "H") and cat_final in ("Novilla", "Vaca")
-
         # Madre/padre: si eliges una registrada guardamos su id; si no, el nombre libre. Nunca ambos.
         m_id = int(madre_id) if madre_id else None
         p_id = int(padre_id) if padre_id else None
 
+        # La regla "solo Novilla/Vaca" para estado_productivo y preñez la aplica actualizar_res.
         actualizar_res(
             session,
             res,
@@ -240,7 +238,8 @@ def procesar_form_editar(
             categoria=categoria or None,
             fecha_nacimiento=_parse_fecha(fecha_nacimiento),
             estado=estado or "activa",
-            estado_productivo=(estado_productivo or None) if es_reproductiva else None,
+            estado_productivo=estado_productivo or None,
+            prenada=prenada,
             notas=notas.strip() or None,
             madre_id=m_id,
             madre_nombre=(madre_nombre.strip() or None) if not m_id else None,

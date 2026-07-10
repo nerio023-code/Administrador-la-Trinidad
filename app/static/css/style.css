@@ -596,6 +596,7 @@ main.amplio { max-width: 620px; }
     padding: .25rem .7rem;
 }
 .chip.dorado { border-color: var(--dorado); color: #7a5b12; background: #faf6ea; }
+.chip.prenada { border-color: #e2c9a8; color: #8a5a2b; background: #f6e9d8; }
 
 /* ---------- Filas de datos ---------- */
 .dato {
@@ -718,6 +719,8 @@ main.amplio { max-width: 620px; }
 
 /* ---------- Utilidades ---------- */
 .mt { margin-top: 1.2rem; }
+.mt-sm { margin-top: .6rem; }
+.prenada-mini { font-size: .95em; }
 .text-center { text-align: center; }
 .txt-dorado { color: var(--dorado); }
 .txt-suave { color: var(--tinta-suave); }

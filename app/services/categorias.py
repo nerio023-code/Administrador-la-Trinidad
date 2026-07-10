@@ -69,7 +69,17 @@ def categoria_mostrada(res, hoy: date | None = None) -> str | None:
     return categoria_por_edad(res.sexo, res.fecha_nacimiento, hoy)
 
 
+# Categorias en las que una hembra puede estar en produccion o prenada.
+REPRODUCTIVAS = ("Novilla", "Vaca")
+
+
+def es_reproductiva_cat(sexo: str | None, categoria: str | None) -> bool:
+    """Regla central (un solo lugar): hembra + categoria reproductiva.
+    Trabaja con valores sueltos (sexo, categoria), util al crear/editar."""
+    return sexo == "H" and categoria in REPRODUCTIVAS
+
+
 def es_reproductiva(res, hoy: date | None = None) -> bool:
     """True si es hembra en edad reproductiva (Novilla o Vaca).
-    Ahi aplica el estado productivo / escotera."""
-    return res.sexo == "H" and categoria_mostrada(res, hoy) in ("Novilla", "Vaca")
+    Ahi aplica el estado productivo / escotera / preñez."""
+    return es_reproductiva_cat(res.sexo, categoria_mostrada(res, hoy))

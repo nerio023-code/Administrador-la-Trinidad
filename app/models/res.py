@@ -27,6 +27,9 @@ class Res(SQLModel, table=True):
     # Estado productivo (solo aplica a vacas): En produccion / Escotera
     estado_productivo: str | None = Field(default=None, max_length=20)
 
+    # Preñez (solo aplica a hembras Novilla/Vaca)
+    prenada: bool = Field(default=False)
+
     # Notas libres (preñez, "a media con Nicho", etc.)
     notas: str | None = Field(default=None, max_length=500)
 

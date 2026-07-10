@@ -59,6 +59,11 @@
                 <option value="En producción" {% if res.estado_productivo == 'En producción' %}selected{% endif %}>En producción (dando leche)</option>
                 <option value="Escotera" {% if res.estado_productivo == 'Escotera' %}selected{% endif %}>Escotera (sin producir)</option>
             </select>
+            <label class="check mt-sm">
+                <input type="checkbox" name="prenada" value="true"
+                       {% if res.prenada %}checked{% endif %}>
+                🤰 Está preñada
+            </label>
         </div>
 
         <div class="field">

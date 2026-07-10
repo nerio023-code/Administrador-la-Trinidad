@@ -49,7 +49,7 @@
 {% for r in reses %}
 <a href="/reses/{{ r.id }}" class="res-card">
     <div class="linea1">
-        <span>{{ r.nombre }}</span>
+        <span>{{ r.nombre }}{% if r.prenada %} <span class="prenada-mini" title="Preñada">🤰</span>{% endif %}</span>
         {% if r.numero %}<span class="num">Nº {{ r.numero }}</span>{% endif %}
     </div>
     <div class="linea2">

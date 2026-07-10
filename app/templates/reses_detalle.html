@@ -31,6 +31,7 @@
     {% if res.sexo %}<span class="chip">{{ '♀ Hembra' if res.sexo == 'H' else '♂ Macho' }}</span>{% endif %}
     {% if edad %}<span class="chip">{{ edad }}</span>{% endif %}
     {% if res.estado_productivo %}<span class="chip dorado">{{ res.estado_productivo }}</span>{% endif %}
+    {% if res.prenada %}<span class="chip prenada">🤰 Preñada</span>{% endif %}
     <span class="badge {{ res.estado }}">{{ res.estado }}</span>
 </div>
 

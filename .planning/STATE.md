@@ -54,6 +54,8 @@
 
 ✅ FASE 3 COMPLETA — inventario de reses terminado y probado (registrar, categoría auto, lista/filtros, detalle, editar, árbol genealógico, soft delete, dashboard/censo, tests).
 
+**+ Mejora (2026-07-10): campo `prenada` (preñez).** Booleano en modelo `Res` + migración `b83530d72bb7` (server_default false). Regla centralizada (patrón #2): predicado `es_reproductiva_cat` + `REPRODUCTIVAS` en `categorias.py`, aplicada por `_campos_reproductivos` en el servicio (`crear_res`/`actualizar_res`) → routers más delgados. Frontend: checkbox 🤰 en registrar/editar (bloque hembras), insignia en detalle (chip) y lista (🤰). Solo vale para hembras Novilla/Vaca. Probado (16 tests + verificación de regla). ⚠️ Pendiente: cargar hato real (Excel `Vacas_Finca.xlsx`: 32 vacas, 15 preñadas) — decidir seed vs manual, y ojo con las que no tienen fecha (categoría manual "Vaca" para que la preñez no se descarte).
+
 ## Progreso Fase 7 — Pulido estético (EN CURSO)
 1. [x] Páginas de error propias 404/403/500 — plantilla única `error.html` (toro + número grande, Claude), `app/core/errores.py` (Claude: exception handlers, respeta 3xx/redirect, 500 amable solo en prod, oculta traceback), `registrar_errores(app)` en `main.py`, CSS `.error-*`. Probado (404/403), 16 tests siguen verdes.
 2. [x] Limpiar mockups — borrada `app/static/mockups/`.

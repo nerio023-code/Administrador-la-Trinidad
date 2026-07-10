@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from sqlmodel import Session, select
 from app.models.res import Res
-from app.services.categorias import categoria_mostrada
+from app.services.categorias import categoria_mostrada, categoria_por_edad, es_reproductiva_cat
 
 
 
@@ -58,6 +58,16 @@ def numero_ya_usado(session: Session, usuario_id: int, numero: str | None) -> bo
     return existe is not None
 
 
+def _campos_reproductivos(sexo, categoria, fecha_nacimiento, estado_productivo, prenada):
+    """Aplica la regla en UN solo lugar: estado_productivo y preñez solo valen
+    para hembras reproductivas (Novilla/Vaca). Si no, se limpian.
+    Devuelve (estado_productivo, prenada) ya normalizados."""
+    cat = categoria or categoria_por_edad(sexo, fecha_nacimiento)
+    if es_reproductiva_cat(sexo, cat):
+        return estado_productivo, prenada
+    return None, False
+
+
 def crear_res(
     session: Session,
     *,
@@ -69,9 +79,13 @@ def crear_res(
     fecha_nacimiento=None,
     estado: str = "activa",
     estado_productivo: str | None = None,
+    prenada: bool = False,
     notas: str | None = None,
 ) -> Res:
     """Crea una res para un usuario y la guarda."""
+    estado_productivo, prenada = _campos_reproductivos(
+        sexo, categoria, fecha_nacimiento, estado_productivo, prenada
+    )
     res = Res(
         usuario_id=usuario_id,
         nombre=nombre,
@@ -81,6 +95,7 @@ def crear_res(
         fecha_nacimiento=fecha_nacimiento,
         estado=estado,
         estado_productivo=estado_productivo,
+        prenada=prenada,
         notas=notas,
     )
     session.add(res)
@@ -112,6 +127,7 @@ def actualizar_res(
     fecha_nacimiento=None,
     estado: str = "activa",
     estado_productivo: str | None = None,
+    prenada: bool = False,
     notas: str | None = None,
     madre_id: int | None = None,
     madre_nombre: str | None = None,
@@ -119,6 +135,9 @@ def actualizar_res(
     padre_nombre: str | None = None,
 ) -> Res:
     """Actualiza los campos de una res existente y guarda."""
+    estado_productivo, prenada = _campos_reproductivos(
+        sexo, categoria, fecha_nacimiento, estado_productivo, prenada
+    )
     res.nombre = nombre
     res.numero = numero
     res.sexo = sexo
@@ -126,6 +145,7 @@ def actualizar_res(
     res.fecha_nacimiento = fecha_nacimiento
     res.estado = estado
     res.estado_productivo = estado_productivo
+    res.prenada = prenada
     res.notas = notas
     res.madre_id = madre_id
     res.madre_nombre = madre_nombre

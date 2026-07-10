@@ -667,6 +667,22 @@ Dato fino: la CSP bloquea el atributo `style` escrito en el HTML, pero **no** bl
 ### Responsive con un breakpoint móvil
 El layout ya era de una columna con `max-width`, así que se adaptaba solo. Añadimos un `@media (max-width: 420px)` para afinar en teléfonos angostos: menos padding, tipografías un poco menores, header más compacto. Un *media query* aplica reglas CSS solo cuando se cumple una condición del dispositivo (aquí, ancho ≤ 420px). Mobile-first: el papá usa Android en el campo.
 
+## 16. Agregar un campo y centralizar una regla de negocio
+
+### Añadir una columna: modelo + migración con `server_default`
+Agregar un dato nuevo (`prenada`) son dos pasos: (1) declararlo en el **modelo** (`prenada: bool = Field(default=False)`), y (2) una **migración** que altere la tabla real. Al autogenerar, Alembic creó `add_column('prenada', Boolean, nullable=False)` — pero **sin valor por defecto**. Eso rompería al aplicarlo, porque las filas que ya existen quedarían con `NULL` en una columna `NOT NULL`. La solución es `server_default=sa.false()`: le dice a la base de datos "para las filas viejas, pon False". Regla: **al agregar una columna obligatoria a una tabla con datos, siempre define un `server_default`.**
+
+### Booleano guardado vs. estado derivado (el trade-off)
+Elegimos un booleano `prenada` (marca manual). Es simple, pero tiene un costo: **hay que apagarlo a mano** cuando la vaca pare (a diferencia de la categoría, que se calcula de la edad y se actualiza sola). Un modelo alternativo sería guardar la *fecha estimada de parto* y **derivar** "está preñada" de esa fecha (se apagaría solo). No lo hicimos porque los datos reales del hato no traen esa fecha. Lección: a veces el patrón "más correcto" no encaja con los datos que existen hoy; se elige lo simple y se deja la puerta abierta.
+
+### Centralizar la regla de negocio (routers delgados)
+La regla "estado productivo y preñez solo valen para hembras Novilla/Vaca" antes estaba **repetida** en dos rutas (crear y editar). Código duplicado = si la regla cambia, hay que tocar dos lugares → bug seguro. La movimos a **un solo lugar**:
+- El **predicado** de la regla vive en `categorias.py` (`es_reproductiva_cat(sexo, categoria)`), con la tupla `REPRODUCTIVAS = ("Novilla","Vaca")` como única fuente de verdad.
+- La **aplicación** de la regla vive en el **servicio** (`_campos_reproductivos`, usado por `crear_res` y `actualizar_res`): si la res no es reproductiva, limpia esos campos.
+- Los **routers quedaron más delgados**: solo pasan los datos, ya no calculan ni deciden.
+
+Patrón: *las reglas de negocio van en la capa de servicio/dominio, no en el controlador (router)*. El router recibe la petición y responde; la lógica vive detrás. Menos código, un solo lugar que mantener, y la misma regla garantizada en todos los flujos.
+
 ---
 
 *Documento vivo — se amplía conforme avanzamos.*
