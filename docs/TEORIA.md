@@ -683,6 +683,23 @@ La regla "estado productivo y preñez solo valen para hembras Novilla/Vaca" ante
 
 Patrón: *las reglas de negocio van en la capa de servicio/dominio, no en el controlador (router)*. El router recibe la petición y responde; la lógica vive detrás. Menos código, un solo lugar que mantener, y la misma regla garantizada en todos los flujos.
 
+## 17. Preparar el deploy (dev vs. producción)
+
+### La misma app, dos entornos: la config manda
+El código no cambia entre tu Mac y el servidor; lo que cambia son las **variables de entorno**. En local, un `.env` con `DEBUG=true` y SQLite. En producción (Render), las mismas variables pero con `DEBUG=False` y una `DATABASE_URL` de PostgreSQL — definidas en el panel, **no** en un archivo. `pydantic-settings` lee primero las variables del sistema (las de Render) y, si no, el `.env`. Así el `.env` (con secretos) nunca sale de tu máquina. Principio: **configuración por entorno, no por código**.
+
+### SQLite en desarrollo, PostgreSQL en producción (paridad)
+SQLite es un archivo, perfecto para desarrollar (cero instalación). Pero no sirve para producción con varios accesos: se usa **PostgreSQL**. Gracias a que usamos un **ORM** (SQLModel/SQLAlchemy) y **Alembic**, el mismo código y las mismas migraciones funcionan en ambas bases — solo cambia la `DATABASE_URL`. Ese es el pago de haber usado un ORM desde el día 1 en vez de escribir SQL a mano.
+
+### El detalle que rompe deploys: normalizar la URL
+Render entrega la URL como `postgres://...`, pero SQLAlchemy 2.0 **exige** `postgresql+psycopg://...` (para usar el driver psycopg v3). Si no la normalizas, el deploy falla. Lo resolvimos en **un solo lugar** (una propiedad `sqlalchemy_url` en la config) que usan tanto el motor de la app como Alembic. Mismo patrón de siempre: la regla vive en un punto único, no repetida.
+
+### Migraciones en cada despliegue
+En producción no corres migraciones a mano. El comando de arranque hace `alembic upgrade head` **antes** de levantar el servidor: así la base de producción siempre tiene el esquema al día con el código que se despliega. Automatizar esto evita el clásico "funciona en mi máquina pero en el servidor falta una tabla".
+
+### `render.yaml` (infraestructura como código)
+En vez de configurar el servidor a mano por la web, describimos todo en un archivo `render.yaml`: el servicio web, la base de datos, los comandos de build/arranque y las variables. Ventaja: la infraestructura queda **versionada en git** y es reproducible. Se llama *infrastructure as code*.
+
 ---
 
 *Documento vivo — se amplía conforme avanzamos.*

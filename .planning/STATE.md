@@ -2,9 +2,9 @@
 
 **Status:** in_progress
 **Milestone:** v1 — Hato (multi-tenant)
-**Current Phase:** 7 — Pulido estético (✅ COMPLETA)
-**Next Action:** Fase 8 — Deploy (SQLite→PostgreSQL, Render, SECRET_KEY/DEBUG=False, HTTPS/HSTS, admin en prod, cargar hato real). ⚠️ Preguntar a Nerio qué partes del backend hace él.
-**Last Updated:** 2026-07-06
+**Current Phase:** 8 — Deploy (EN CURSO — Bloque A ✅ listo, falta Bloque B en Render)
+**Next Action:** Fase 8 Bloque B — crear en Render el PostgreSQL + Web Service (Blueprint desde render.yaml), setear env vars, primer deploy. Luego Bloque C: crear admin en prod, verificar HTTPS/HSTS, cargar hato real.
+**Last Updated:** 2026-07-10
 
 ## Current Position
 - Planificación completa: PROJECT.md, REQUIREMENTS.md (17 reqs), ROADMAP.md (8 fases), config.json.

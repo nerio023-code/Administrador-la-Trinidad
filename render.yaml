@@ -1,0 +1,31 @@
+# Blueprint de Render — Administrador La Trinidad
+# Crea un servicio web (FastAPI) + una base de datos PostgreSQL.
+# Render lee este archivo al conectar el repo como "Blueprint".
+
+services:
+  - type: web
+    name: administrador-la-trinidad
+    runtime: python
+    plan: free
+    # Instala uv y las dependencias exactas del uv.lock.
+    buildCommand: "pip install uv && uv sync --frozen"
+    # Corre las migraciones y luego levanta el servidor (sin --reload en produccion).
+    startCommand: "uv run alembic upgrade head && uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      # Clave de sesion: Render genera una aleatoria y secreta.
+      - key: SECRET_KEY
+        generateValue: true
+      # Produccion: sin debug (activa HSTS, oculta tracebacks, cookie Secure).
+      - key: DEBUG
+        value: "False"
+      # La URL de la base de datos se toma del Postgres de abajo.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: trinidad-db
+          property: connectionString
+
+databases:
+  - name: trinidad-db
+    plan: free
+    # OJO: el plan free de Postgres en Render expira a los 90 dias.
+    # Para uso real del hato, subir a un plan pago cuando este validado.
